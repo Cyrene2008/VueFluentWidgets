@@ -1,3 +1,8 @@
+> [!NOTE]
+> `cyrene.hk` 正在办理备案、解析暂时关闭，很快就回来～ 这段时间请先用新地址：<https://fluent.昔涟.cn>
+>
+> `cyrene.hk` is temporarily offline while its ICP filing is in progress — we'll be back soon. Please use <https://fluent.昔涟.cn> in the meantime.
+
 # Vue Fluent Widgets
 
 适用于 Vue 3 的 Fluent Design 组件库
