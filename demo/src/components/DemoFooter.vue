@@ -39,7 +39,8 @@
       <div class="footer-legal">
         <span>Copyright © Cyrene2008</span>
         <a href="https://github.com/Cyrene2008/VueFluentWidgets/blob/Cyrene/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
-        <a href="https://icp.gov.moe/?keyword=20265293" target="_blank" rel="noopener noreferrer">萌ICP备20265293号</a>
+        <a class="footer-beian" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">渝ICP备2026035663号-1</a>
+        <a class="footer-moe" href="https://icp.gov.moe/?keyword=20265293" target="_blank" rel="noopener noreferrer">萌ICP备20265293号</a>
       </div>
     </div>
   </footer>
@@ -142,6 +143,15 @@ const { text } = useDemoLocale()
 .footer-org-site:hover,
 .footer-legal a:hover {
   color: var(--accent);
+}
+
+.footer-legal .footer-beian {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.footer-legal .footer-moe {
+  opacity: 0.62;
 }
 
 .footer-org {
