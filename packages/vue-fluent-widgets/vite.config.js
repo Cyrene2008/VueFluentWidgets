@@ -19,7 +19,8 @@ export default defineConfig({
     lib: {
       entry: resolve(__dirname, 'src/index.js'),
       name: 'VueFluentWidgets',
-      fileName: 'vue-fluent-widgets'
+      fileName: 'vue-fluent-widgets',
+      cssFileName: 'vue-fluent-widgets'
     },
     rollupOptions: {
       external: ['vue', '@iconify/vue', 'vue-router'],
