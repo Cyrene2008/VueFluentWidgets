@@ -1,7 +1,7 @@
 <template>
   <div
     class="fluent-material-backdrop" :class="['mb-' + type, props.theme && 'theme-' + theme, { 'mb-fallback': fallback }]"
-    :style="styles" @pointermove="track" @pointerleave="clear"
+    :style="styles" v-on="tracking ? { pointermove: track, pointerleave: clear } : {}"
   >
     <!-- Sample before any blend groups: a blend inside .mb-layers isolates its descendants. -->
     <GlassLens v-if="glass && !fallback" class="mb-sample" aria-hidden="true"
@@ -61,7 +61,6 @@ const mica = computed(() => type.value === 'mica' || type.value === 'mica-alt')
 const glass = computed(() => type.value === 'liquid-glass')
 const translucent = computed(() => glass.value || type.value === 'acrylic')
 const reduced = useMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)', () => translucent.value || mica.value)
-const motion = useMedia('(prefers-reduced-motion: reduce)', () => glass.value)
 const focused = ref(true)
 onMounted(() => {
   watchEffect(cleanup => {
@@ -81,7 +80,9 @@ const fallback = computed(() =>
   (mica.value && !(config.value.active ?? focused.value)) ||
   ((translucent.value || mica.value) && reduced.value)
 )
-const tracking = computed(() => glass.value && config.value.pointerTracking !== false && !motion.value)
+const interactive = computed(() => glass.value && !fallback.value && config.value.pointerTracking !== false)
+const motion = useMedia('(prefers-reduced-motion: reduce)', () => interactive.value)
+const tracking = computed(() => interactive.value && !motion.value)
 const highlight = ref(null)
 let frame = null
 let pointerX, pointerY

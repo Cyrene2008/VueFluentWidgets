@@ -24,6 +24,7 @@ npm i vue-fluent-widgets
 
 ```js
 import { createApp } from 'vue'
+import App from './App.vue'
 import VueFluentWidgets from 'vue-fluent-widgets'
 import 'vue-fluent-widgets/style.css'
 
@@ -40,7 +41,7 @@ import { FluentButton, FluentMediaPlayer } from 'vue-fluent-widgets'
 
 <template>
   <FluentButton>保存</FluentButton>
-  <FluentMediaPlayer src="/media/intro.mp4" show-minimize @minimize="continuePlaying" />
+  <FluentMediaPlayer src="/media/intro.mp4" />
 </template>
 ```
 
@@ -53,7 +54,21 @@ import { FluentButton, FluentMediaPlayer } from 'vue-fluent-widgets'
 | 中文 | [COMPONENTS.md](./COMPONENTS.md) |
 | English | [COMPONENTS_EN.md](./COMPONENTS_EN.md) |
 
-包含所有公开组件的 Props、Events、Slots 和示例代码。
+完整组件清单、Props、Events、Slots 和用法示例见上方手册。
+
+## WinUI 3 控件与 Web 扩展
+
+本库参考微软的 [Windows 控件指南](https://learn.microsoft.com/zh-cn/windows/apps/develop/ui/controls/) 和 [WinUI 3 Gallery](https://github.com/microsoft/WinUI-Gallery)，用 Vue 3 实现适合网页的布局和交互，不提供与原生 XAML 一一对应的 API。
+
+- **布局与浏览**：`FluentTwoPaneView` 根据容器大小切换单窗格、左右或上下布局。`FluentAnnotatedScrollBar` 可按标签跳转到长列表中的指定分区。
+- **动效与手写**：`FluentConnectedAnimation` 让共享元素在布局切换时平滑过渡。`FluentAnimatedVisualPlayer` 支持图片序列（`frames`）或按进度绘制的插槽，不直接解析 Lottie JSON。手写板可用 `FluentInkCanvas` 和 `FluentInkToolbar` 组合。
+- **实用扩展**：用 `FluentRangeSlider` 和 `FluentTagInput` 设置筛选条件，用 `FluentVirtualList` 展示固定行高的长列表。
+
+`FluentFilePicker` 对用户选择或拖入的文件按 `accept` 过滤，返回 `File[]`；文件夹支持取决于浏览器。`FluentMapControl` 可离线绘制应用提供的 GeoJSON、标记和路线，不内置在线底图。
+
+`FluentCaptureElement` 调用摄像头需要安全上下文（如 HTTPS 或 localhost）和用户授权，也可通过 `source` 传入已有的 `MediaStream`。
+
+本库未封装 `WebView2` 和用于 DirectX 渲染的 `SwapChainPanel`。`FluentTitleBar` 的窗口按钮只发出事件，最小化、最大化和关闭窗口需由桌面宿主处理。
 
 ## 主题
 
@@ -95,7 +110,7 @@ import { FluentButton, FluentMediaPlayer } from 'vue-fluent-widgets'
 </FluentTheme>
 ```
 
-`theme` 支持 `system`、`light` 和 `dark`。FluentTheme 默认材质为 `acrylic`。
+`theme` 支持 `system`、`light` 和 `dark`。`FluentTheme` 默认材质为 `acrylic`。只需局部设置明暗主题、强调色或字体时，可用 `FluentThemeWrapper`，它不添加背景材质，也不改变语言。
 
 ## 日期选择
 
@@ -165,7 +180,7 @@ const range = ref([])
 
 ```
 
-常用属性包括 `volume`、`playback-rate`、`show-loop`、`show-playback-rate`、`show-picture-in-picture`、`show-minimize` 和 `fit`。`minimize` 事件会提供当前进度、播放状态、音量与倍速等状态，供应用级常驻播放器无缝接管。
+常用属性包括 `volume`、`playback-rate`、`show-loop`、`show-playback-rate`、`show-picture-in-picture`、`show-minimize` 和 `fit`。示例中的 `continuePlaying` 由应用实现，可根据 `minimize` 事件提供的进度、播放状态、音量和倍速，让常驻播放器接管播放。
 
 组件不内置 GSAP，但为外部动画库提供了 `el`、`contentEl`、`pauseInternalAnimation()` 和 `resumeInternalAnimation()` 实例接口。需要完全由 GSAP 接管时，可使用 `disable-animations` 或调用 `pauseInternalAnimation()`：
 
@@ -189,6 +204,8 @@ onMounted(() => {
 
 ## 本地开发
 
+Windows 用户安装 Bun 后，双击 [Demo.cmd](./Demo.cmd) 即可在浏览器中打开本地 Demo。关闭命令窗口即可停止服务。
+
 在项目根目录执行以下命令，即可快速启动 Demo 开发服务器（需先安装 [bun](https://bun.sh)）：
 
 ```bash
@@ -204,7 +221,9 @@ node scripts/dev.js
 
 运行 `bun run test` 检查日期逻辑、玻璃位移贴图、材质降级和服务端渲染。修改组件 API 后，运行 `bun run docs:generate` 同步演示站数据和中英文手册，或用 `bun run docs:check` 检查过期、重复和遗漏的组件。
 
-运行 `bun run test:browser` 构建组件库，并在本机浏览器中检查日期交互、嵌套弹层和材质渲染。Windows 默认使用 Edge，其他平台默认使用 Chrome；可设置环境变量 `BROWSER_CHANNEL` 指定已安装的 `msedge` 或 `chrome`。此检查不需要启动示例站。
+运行 `bun run test:browser` 构建组件库，核对 ESM 和 CommonJS 的组件注册、编译全部示例模板，并在浏览器中检查组件交互和材质渲染。Windows 默认使用 Edge，其他平台默认使用 Chrome；可设置环境变量 `BROWSER_CHANNEL` 指定已安装的 `msedge` 或 `chrome`。
+
+运行 `bun run test:demo` 检查导航搜索、移动端布局和全部 Playground 预览，运行 `bun run test:appearance` 检查主题、材质和语言切换。这两项检查会自动启动本地 Demo。
 
 ## ⚖️ 许可证与署名
 

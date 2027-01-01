@@ -1,6 +1,6 @@
 <template>
-  <div class="fluent-radio-buttons" :class="{ 'is-disabled': disabled }">
-    <div v-if="label" class="radio-buttons-label">{{ label }}</div>
+  <div class="fluent-radio-buttons" role="radiogroup" :aria-labelledby="label ? groupName : undefined" :class="{ 'is-disabled': disabled }">
+    <div v-if="label" :id="groupName" class="radio-buttons-label">{{ label }}</div>
     <div class="radio-buttons-items">
       <label
         v-for="(item, index) in items"
@@ -25,6 +25,8 @@
 </template>
 
 <script setup>
+import { useId } from 'vue'
+
 const props = defineProps({
   modelValue: { type: [String, Number, Object], default: null },
   items: { type: Array, required: true },
@@ -36,7 +38,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change'])
 
-const groupName = `radio-group-${Math.random().toString(36).substr(2, 9)}`
+const groupName = `radio-group-${useId()}`
 
 const getItemLabel = (item) => {
   if (typeof item === 'string') return item
@@ -45,15 +47,11 @@ const getItemLabel = (item) => {
 
 const getItemValue = (item) => {
   if (typeof item === 'string') return item
-  return item[props.valueKey] || item
+  return item[props.valueKey] ?? item
 }
 
 const isSelected = (item) => {
-  if (!props.modelValue) return false
-  if (typeof props.modelValue === 'object') {
-    return props.modelValue[props.valueKey] === getItemValue(item)
-  }
-  return props.modelValue === getItemValue(item)
+  return props.modelValue != null && getItemValue(props.modelValue) === getItemValue(item)
 }
 
 const selectItem = (item) => {
@@ -142,7 +140,7 @@ const selectItem = (item) => {
   background: var(--accent);
 }
 
-.radio-button-item:focus-visible .radio-indicator {
+.radio-input:focus-visible + .radio-indicator {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

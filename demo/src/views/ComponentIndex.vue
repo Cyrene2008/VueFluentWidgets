@@ -43,7 +43,7 @@ const { language, text } = useDemoLocale()
 const query = ref('')
 const filteredComponents = computed(() => {
   const value = query.value.trim().toLowerCase()
-  return value ? componentCatalog.filter(item => item.name.toLowerCase().includes(value)) : componentCatalog
+  return value ? componentCatalog.filter(item => item.searchText.includes(value)) : componentCatalog
 })
 const groups = computed(() => [...new Set(filteredComponents.value.map(item => item.category))].map(name => ({
   name,

@@ -8,7 +8,7 @@
       ) }}</p>
     </div>
 
-    <FluentControlExample :header-text="text('Mica 云母', 'Mica')" :source-code="micaCode">
+    <FluentControlExample id="FluentMica" :header-text="text('Mica 云母', 'Mica')" :source-code="micaCode">
       <template #example>
         <div class="material-scene" :style="{ backgroundImage: 'url(' + wallpaper + ')' }">
           <FluentMica class="mica-window" radius="12px" :variant="micaVariant"
@@ -37,7 +37,7 @@
       </template>
     </FluentControlExample>
 
-    <FluentControlExample :header-text="text('Acrylic 亚克力', 'Acrylic')" :source-code="acrylicCode">
+    <FluentControlExample id="FluentAcrylic" :header-text="text('Acrylic 亚克力', 'Acrylic')" :source-code="acrylicCode">
       <template #example>
         <div class="material-scene acrylic-scene">
           <img class="pan-image" :src="wallpapers[photo]" alt="" :style="{ left: -pan + '%' }" />
@@ -64,7 +64,7 @@
       </template>
     </FluentControlExample>
 
-    <FluentControlExample :header-text="text('Liquid Glass 液态玻璃', 'Liquid Glass')" :source-code="lensCode">
+    <FluentControlExample id="FluentLiquidGlass" :header-text="text('Liquid Glass 液态玻璃', 'Liquid Glass')" :source-code="lensCode">
       <template #example>
         <div class="lens-scene">
           <FluentLiquidGlass variant="clear" radius="32px" class="lens-preview"
@@ -85,7 +85,7 @@
       </template>
     </FluentControlExample>
 
-    <FluentControlExample :header-text="text('材质对比', 'Compare materials')" :source-code="comparisonCode">
+    <FluentControlExample id="FluentMaterialBackdrop" :header-text="text('材质对比', 'Compare materials')" :source-code="comparisonCode">
       <template #example>
         <div class="material-comparison">
           <div class="material-card">
@@ -153,7 +153,7 @@
       </template>
     </FluentControlExample>
 
-    <FluentControlExample :header-text="text('材质卡片应用', 'Glass settings cards')" :source-code="cardCode">
+    <FluentControlExample id="FluentSettingsCard" :header-text="text('材质卡片应用', 'Glass settings cards')" :source-code="cardCode">
       <template #example>
         <div class="material-cards">
           <FluentLiquidGlass :variant="darkMode ? 'dark' : 'light'" class="settings-card">
@@ -168,6 +168,14 @@
             </FluentSettingsCard>
           </FluentLiquidGlass>
         </div>
+      </template>
+    </FluentControlExample>
+
+    <FluentControlExample id="FluentThemeWrapper" :header-text="text('ThemeWrapper 局部主题', 'ThemeWrapper')" :source-code="wrapperCode">
+      <template #example>
+        <FluentThemeWrapper class="local-theme" :theme="localDark ? 'dark' : 'light'" accent-color="#7952b3">
+          <FluentToggle v-model="localDark" :label="text('只切换此区域的深色模式', 'Dark mode for this section only')" />
+        </FluentThemeWrapper>
       </template>
     </FluentControlExample>
 
@@ -222,13 +230,19 @@ import {
   FluentMaterialBackdrop,
   FluentSlider,
   FluentSettingsCard,
+  FluentThemeWrapper,
   FluentToggle,
   FluentControlExample
 } from 'vue-fluent-widgets'
 import { useDemoLocale } from '../composables/useDemoLocale.js'
+import { wallpapers } from '../composables/useDemoAppearance.js'
 
 const { text } = useDemoLocale()
 const darkMode = ref(false)
+const localDark = ref(true)
+const wrapperCode = `<FluentThemeWrapper :theme="dark ? 'dark' : 'light'" accent-color="#7952b3">
+  <FluentToggle v-model="dark" label="Dark mode" />
+</FluentThemeWrapper>`
 const refraction = ref(true)
 const strength = ref(16)
 const blur = ref(1)
@@ -236,7 +250,6 @@ const dispersion = ref(true)
 const tracking = ref(true)
 const notifications = ref(true)
 const asset = path => `${import.meta.env.BASE_URL}${path}`
-const wallpapers = [1, 2, 3, 5].map(n => asset(`images/Cyrene0${n}.webp`))
 const wallpaper = ref(wallpapers[0])
 const micaVariant = ref('base')
 const micaActive = ref(true)
@@ -307,6 +320,7 @@ const usageCode = computed(() => `<!-- ${text('基础用法', 'Basic usage')} --
 </script>
 
 <style scoped>
+.local-theme { padding: 20px; background: var(--bg-base); border-radius: var(--radius-md); }
 .material-demo-page {
   max-width: 1000px;
 }

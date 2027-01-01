@@ -8,9 +8,9 @@
 </template>
 
 <script setup>
-import { computed, inject, provide, unref, watch } from 'vue'
+import { computed, provide, watch } from 'vue'
 import { getMaterialClass } from '../utils/material'
-import { useMedia } from '../utils/useMedia'
+import { useThemeScope } from '../utils/useThemeScope'
 import FluentMaterialBackdrop from './FluentMaterialBackdrop.vue'
 
 const props = defineProps({
@@ -21,15 +21,7 @@ const props = defineProps({
   locale: { type: String, default: 'zh-CN' }
 })
 const emit = defineEmits(['theme-change', 'material-change'])
-const dark = useMedia('(prefers-color-scheme: dark)', () => props.theme === 'system')
-const effectiveTheme = computed(() => props.theme === 'system' ? (dark.value ? 'dark' : 'light') : props.theme)
-// Teleported surfaces keep Vue injection, but not their parent's CSS variables.
-const inheritedAccent = inject('fluentAccentStyle', null)
-const accentStyle = computed(() => props.accentColor ? {
-  '--fluent-accent': props.accentColor === 'system' ? 'AccentColor' : props.accentColor,
-  '--accent': 'var(--fluent-accent)'
-} : unref(inheritedAccent))
-provide('fluentAccentStyle', accentStyle)
+const { effectiveTheme, accentStyle } = useThemeScope(props)
 const themeStyles = computed(() => {
   const type = typeof props.material === 'string' ? props.material : props.material.type
   return {

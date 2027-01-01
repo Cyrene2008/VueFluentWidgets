@@ -5,7 +5,8 @@ const overlays = []
 let previousOverflow
 
 function onKeyDown(event) {
-  if (event.key !== 'Escape' || event.defaultPrevented) return
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+      event.keyCode === 229 || event.target?.composing) return
   const top = overlays.at(-1)
   if (!top?.props.closeOnEscape) return
   event.preventDefault()

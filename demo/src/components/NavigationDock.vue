@@ -1,5 +1,6 @@
 <template>
   <header class="navigation-dock__mobile-bar">
+    <FluentMaterialBackdrop v-if="isMobile" class="navigation-dock__surface" aria-hidden="true" />
     <button type="button" class="navigation-dock__mobile-action" aria-label="打开导航" @click="mobileOpen = true">
       <FluentIcon icon="line-horizontal-3-20-regular" :width="20" />
     </button>
@@ -8,6 +9,7 @@
     </button>
     <img :src="asset('images/avatar.webp')" alt="" class="navigation-dock__mobile-logo" />
     <span class="navigation-dock__mobile-title">Vue Fluent Widgets</span>
+    <DockAppearanceSelect v-if="isMobile && !mobileOpen" compact mobile />
   </header>
   <Transition name="dock-backdrop">
     <button v-if="mobileOpen" type="button" class="navigation-dock__backdrop" aria-label="关闭导航" @click="closeNavigation" />
@@ -15,9 +17,11 @@
   <nav
     class="navigation-dock"
     :class="{ collapsed: dockCollapsed, 'secondary-open': Boolean(activeSecondary), 'mobile-open': mobileOpen }"
+    :inert="isMobile && !mobileOpen"
     @keydown.esc="closeNavigation"
   >
-    <section class="navigation-dock__primary">
+    <FluentMaterialBackdrop class="navigation-dock__surface" aria-hidden="true" />
+    <section class="navigation-dock__primary" :inert="Boolean(activeSecondary)">
       <header class="navigation-dock__header">
         <button
           type="button"
@@ -40,7 +44,7 @@
           v-model="searchQuery"
           :suggestions="searchItems"
           :filter-method="filterSearchItems"
-           :placeholder="language === 'zh' ? '搜索组件或文档' : 'Search components or docs'"
+          :placeholder="language === 'zh' ? '搜索组件或文档' : 'Search components or docs'"
           icon="search-20-regular"
           value-key="label"
           @select="navigateToSearchResult"
@@ -88,22 +92,6 @@
           </button>
         </template>
       </div>
-      <footer class="navigation-dock__footer">
-        <button
-          type="button"
-          class="navigation-dock__item navigation-dock__theme-button"
-          :title="themeMode === 'dark' ? '切换到浅色' : themeMode === 'light' ? '跟随系统' : '切换到深色'"
-          :aria-label="themeMode === 'dark' ? '切换到浅色' : themeMode === 'light' ? '跟随系统' : '切换到深色'"
-          @click="cycleTheme"
-        >
-          <FluentIcon :icon="themeMode === 'dark' ? 'weather-sunny-20-regular' : 'weather-moon-20-regular'" :width="20" />
-          <span v-if="!dockCollapsed" class="navigation-dock__label">{{ themeModeLabel }}</span>
-        </button>
-        <button type="button" class="navigation-dock__item navigation-dock__language" :title="language === 'zh' ? '切换到 English' : 'Switch to 中文'" @click="toggleLanguage">
-          <FluentIcon icon="globe-20-regular" :width="20" />
-          <span v-if="!dockCollapsed" class="navigation-dock__label">{{ language === 'zh' ? '中文' : 'English' }}</span>
-        </button>
-      </footer>
     </section>
 
     <SecondarySidebarMenu
@@ -111,28 +99,36 @@
       :collapsed="dockCollapsed"
       :items="secondaryItems"
       navigate-on-open
-       :back-label="language === 'zh' ? '返回主菜单' : 'Back to main menu'"
+      :back-label="language === 'zh' ? '返回主菜单' : 'Back to main menu'"
       :logo-src="asset('images/avatar.webp')"
       brand-title="Vue Fluent Widgets"
       @back="closeSecondary"
       @toggle-collapse="toggleDock"
       @navigate="onSecondaryNavigate"
     />
+    <footer class="navigation-dock__footer">
+      <DockAppearanceSelect v-if="!isMobile || mobileOpen" :compact="dockCollapsed" :mobile="isMobile" />
+      <button type="button" class="navigation-dock__item navigation-dock__language" :title="language === 'zh' ? '切换到 English' : 'Switch to 中文'" @click="toggleLanguage">
+        <FluentIcon icon="globe-20-regular" :width="20" />
+        <span v-if="!dockCollapsed" class="navigation-dock__label">{{ language === 'zh' ? '中文' : 'English' }}</span>
+      </button>
+    </footer>
   </nav>
 </template>
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { FluentAutoSuggestBox, FluentIcon, SecondarySidebarMenu } from 'vue-fluent-widgets'
+import { FluentAutoSuggestBox, FluentIcon, FluentMaterialBackdrop, SecondarySidebarMenu } from 'vue-fluent-widgets'
+import { componentCatalog } from '../data/componentCatalog.js'
+import DockAppearanceSelect from './DockAppearanceSelect.vue'
 
 const props = defineProps({
   items: { type: Array, required: true },
-  themeMode: { type: String, default: 'system' },
   language: { type: String, default: 'zh' }
 })
 
-const emit = defineEmits(['update:theme-mode', 'update:language'])
+const emit = defineEmits(['update:language'])
 
 const route = useRoute()
 const router = useRouter()
@@ -144,9 +140,6 @@ const activeSecondary = ref(null)
 const searchQuery = ref('')
 const language = computed(() => props.language)
 const dockCollapsed = computed(() => !isMobile.value && isCollapsed.value)
-const themeModeLabel = computed(() => (language.value === 'en'
-  ? ({ system: 'System', light: 'Light', dark: 'Dark' }[props.themeMode] || 'Theme')
-  : ({ system: '跟随系统', light: '浅色', dark: '深色' }[props.themeMode] || '主题')))
 let mobileQuery
 const updateMobile = event => {
   isMobile.value = event.matches
@@ -161,10 +154,15 @@ const englishLabels = {
   composition: 'Composition',
   playground: 'Playground',
   'basic-input': 'Basic input',
+  'range-tags': 'Range slider & tag input',
+  'panels': 'Adaptive panels',
+  'table-view': 'TableView & paging',
+  'context-menu': 'ContextMenu & flyouts',
   layout: 'Layout',
   feedback: 'Feedback',
   navigation: 'Navigation',
   collections: 'Collections',
+  media: 'Media',
   scrolling: 'Scrolling',
   other: 'Other',
   advanced: 'Advanced',
@@ -195,32 +193,60 @@ const localizeItems = items => items.map(item => ({
   children: item.children ? localizeItems(item.children) : undefined
 }))
 
+const pageAliases = new Map()
+for (const { searchText, route, hasDemo } of componentCatalog) {
+  if (!hasDemo || route.includes('#')) continue
+  pageAliases.set(route, `${pageAliases.get(route) || ''} ${searchText}`)
+}
+
 const flattenSearchItems = (entries, parents = []) => entries.flatMap(item => {
   const nextParents = [...parents, localizedLabel(item)]
   const current = item.to ? [{
     ...item,
     label: localizedLabel(item),
-    path: nextParents.slice(0, -1).join(' / ') || '首页'
+    keywords: `${item.label} ${item.keywords || ''} ${pageAliases.get(item.to) || ''}`,
+    path: parents.join(' / ') || (language.value === 'zh' ? '首页' : 'Home')
   }] : []
   return [...current, ...(item.children ? flattenSearchItems(item.children, nextParents) : [])]
 })
 
 const searchItems = computed(() => flattenSearchItems(props.items))
+const componentItems = computed(() => componentCatalog
+  .filter(component => !component.hasDemo || component.route.includes('#'))
+  .map(({ name, chineseName, searchText, route }) => {
+    const parent = searchItems.value.find(item => item.to === route.split(/[#?]/)[0])
+    const shortName = name.replace(/^Fluent/, '')
+    return {
+      id: name,
+      label: language.value === 'zh' ? `${chineseName} ${shortName}` : shortName,
+      keywords: searchText,
+      to: route,
+      icon: parent?.icon,
+      path: parent?.label
+    }
+  }))
 const filterSearchItems = (query, suggestions) => {
   const normalized = query.trim().toLowerCase()
   if (!normalized) return suggestions.slice(0, 12)
-  return suggestions.filter(item => `${item.id} ${item.label} ${item.path}`.toLowerCase().includes(normalized)).slice(0, 12)
-}
-
-const cycleTheme = () => {
-  const modes = ['system', 'light', 'dark']
-  const next = modes[(modes.indexOf(props.themeMode) + 1) % modes.length]
-  emit('update:theme-mode', next)
+  const sections = componentItems.value.filter(item => item.keywords.includes(normalized))
+  const exact = componentCatalog.find(item => item.name.toLowerCase() === normalized)
+  if (exact) {
+    const match = sections.find(item => item.id === exact.name) || suggestions.find(item => item.to === exact.route)
+    if (match) return [match]
+  }
+  const pages = suggestions.filter(item =>
+    `${item.id} ${item.label} ${item.path} ${item.keywords}`.toLowerCase().includes(normalized)
+    && !sections.some(section => section.to.startsWith(item.to + '#'))
+  )
+  return [...sections, ...pages].slice(0, 12)
 }
 
 const navigateToSearchResult = item => {
   if (!item?.to) return
   searchQuery.value = ''
+  // A section jump or a repeated result won't trigger the path watcher.
+  // Open the same menu as a page change so focus leaves the search box.
+  if (router.resolve(item.to).path === route.path) activeSecondary.value = menuForRoute(route.path)
   router.push(item.to)
   onSecondaryNavigate()
 }
@@ -240,18 +266,7 @@ const containsRoute = (item, path) => {
 }
 
 const isItemActive = item => containsRoute(item, route.path)
-const menuForRoute = path => {
-  for (const item of props.items) {
-    if (item.children?.length) {
-      for (const child of item.children) {
-        if (child.to && containsRoute(child, path)) {
-          return item.id
-        }
-      }
-    }
-  }
-  return null
-}
+const menuForRoute = path => props.items.find(item => item.children?.length && containsRoute(item, path))?.id ?? null
 
 const openSecondary = item => {
   activeSecondary.value = activeSecondary.value === item.id ? null : item.id
@@ -306,16 +321,27 @@ onUnmounted(() => mobileQuery?.removeEventListener('change', updateMobile))
 .navigation-dock {
   position: relative;
   z-index: 20;
-  display: flex;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   flex: 0 0 var(--dock-width);
   width: var(--dock-width);
   height: 100%;
   overflow: hidden;
   border-right: 1px solid var(--border-subtle);
-  background: var(--bg-acrylic);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   transition: width var(--duration-normal) var(--ease-standard), flex-basis var(--duration-normal) var(--ease-standard);
+}
+
+.navigation-dock__surface.fluent-material-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Both menus slide in the first row, leaving the shared footer accessible. */
+.navigation-dock > .secondary-sidebar-menu {
+  grid-area: 1 / 1 / 2 / 2;
+  background: transparent;
 }
 
 .navigation-dock.collapsed {
@@ -325,7 +351,6 @@ onUnmounted(() => mobileQuery?.removeEventListener('change', updateMobile))
 
 .navigation-dock__primary {
   display: flex;
-  flex: 1 0 100%;
   flex-direction: column;
   min-height: 0;
   transition: transform var(--duration-normal) var(--ease-standard);
@@ -540,13 +565,9 @@ onUnmounted(() => mobileQuery?.removeEventListener('change', updateMobile))
 }
 
 .navigation-dock__footer {
-  flex: 0 0 auto;
   padding: 8px 6px;
   border-top: 1px solid var(--border-subtle);
 }
-
-.navigation-dock__theme-button,
-.navigation-dock__language { margin: 0; }
 
 .navigation-dock.collapsed .navigation-dock__item {
   justify-content: flex-start;
@@ -575,9 +596,10 @@ onUnmounted(() => mobileQuery?.removeEventListener('change', updateMobile))
     height: 56px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .navigation-dock__surface:is(.mb-none, .mb-liquid-glass) {
     background: var(--bg-acrylic);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
   }
 
   .navigation-dock__mobile-action {
@@ -593,7 +615,7 @@ onUnmounted(() => mobileQuery?.removeEventListener('change', updateMobile))
   }
 
   .navigation-dock__mobile-logo { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
-  .navigation-dock__mobile-title { overflow: hidden; color: var(--text-primary); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .navigation-dock__mobile-title { flex: 1; overflow: hidden; color: var(--text-primary); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 
   .navigation-dock__backdrop {
     position: fixed;
@@ -618,7 +640,6 @@ onUnmounted(() => mobileQuery?.removeEventListener('change', updateMobile))
   }
 
   .navigation-dock.mobile-open { transform: translateX(0); }
-  .navigation-dock__primary { flex-basis: 100%; }
 }
 
 .dock-backdrop-enter-active,

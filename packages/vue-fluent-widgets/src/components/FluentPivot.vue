@@ -1,9 +1,10 @@
 <template>
   <div class="fluent-pivot" :class="{ 'is-disabled': disabled }">
-    <div class="pivot-header" role="tablist">
+    <div v-tab-list class="pivot-header" role="tablist">
       <button
         v-for="(item, index) in items"
         :key="index"
+        type="button"
         class="pivot-header-item"
         :class="{ 'is-selected': selectedIndex === index, 'is-disabled': item.disabled }"
         role="tab"
@@ -26,7 +27,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { computed, provide } from 'vue'
+import { vTabList } from '../utils/tabList.js'
 import FluentIcon from './FluentIcon.vue'
 
 const props = defineProps({
@@ -36,6 +38,10 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'change'])
+
+provide('pivot', {
+  get activeKey() { return props.items[props.modelValue]?.key ?? props.modelValue }
+})
 
 const selectedIndex = computed({
   get: () => props.modelValue,

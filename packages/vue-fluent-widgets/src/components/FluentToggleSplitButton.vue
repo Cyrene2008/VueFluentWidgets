@@ -1,6 +1,6 @@
 <template>
   <div class="fluent-toggle-split-button" :class="{ 'is-checked': isChecked, 'is-disabled': disabled }">
-    <button 
+    <button type="button" :aria-pressed="isChecked"
       class="split-button-main"
       :disabled="disabled"
       @click="toggle"
@@ -9,36 +9,23 @@
       <span v-if="label">{{ label }}</span>
     </button>
     <div class="split-button-separator"></div>
-    <button 
-      class="split-button-chevron"
-      :disabled="disabled"
-      @click="toggleFlyout"
-    >
-      <FluentIcon icon="chevron-down-20-regular" :width="12" />
-    </button>
-    
-    <Transition name="dropdown">
-      <div v-if="isOpen" class="split-button-flyout">
-        <template v-for="(item, index) in items" :key="index">
-          <div v-if="item.type === 'separator'" class="flyout-separator"></div>
-          <button
-            v-else
-            class="flyout-item"
-            :class="{ 'is-disabled': item.disabled }"
-            :disabled="item.disabled"
-            @click="onItemClick(item)"
-          >
-            <FluentIcon v-if="item.icon" :icon="item.icon" :width="16" />
-            <span class="flyout-item-label">{{ item.label }}</span>
-          </button>
-        </template>
-      </div>
-    </Transition>
+    <MenuPresenter class="split-menu" :items="items" :disabled="disabled" placement="bottom-end"
+      @select="emit('select', $event)">
+      <template #default="{ expanded, controls }">
+        <button
+          type="button" class="split-button-chevron" :disabled="disabled"
+          :aria-label="moreLabel" aria-haspopup="menu" :aria-expanded="expanded" :aria-controls="controls"
+        >
+          <FluentIcon icon="chevron-down-20-regular" :width="12" />
+        </button>
+      </template>
+    </MenuPresenter>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, inject, unref } from 'vue'
+import MenuPresenter from './MenuPresenter.vue'
 import FluentIcon from './FluentIcon.vue'
 
 const props = defineProps({
@@ -51,7 +38,8 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change', 'select'])
 
-const isOpen = ref(false)
+const locale = inject('locale', 'en-US')
+const moreLabel = computed(() => String(unref(locale)).startsWith('zh') ? '更多选项' : 'More options')
 
 const isChecked = computed(() => props.modelValue)
 
@@ -61,34 +49,6 @@ const toggle = () => {
   emit('update:modelValue', newValue)
   emit('change', newValue)
 }
-
-const toggleFlyout = () => {
-  if (props.disabled) return
-  isOpen.value = !isOpen.value
-}
-
-const onItemClick = (item) => {
-  if (item.disabled) return
-  isOpen.value = false
-  emit('select', item)
-  if (item.click) {
-    item.click()
-  }
-}
-
-const onClickOutside = (event) => {
-  if (!event.target.closest('.fluent-toggle-split-button')) {
-    isOpen.value = false
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('click', onClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', onClickOutside)
-})
 </script>
 
 <style scoped>
@@ -129,7 +89,7 @@ onUnmounted(() => {
 }
 
 .fluent-toggle-split-button.is-checked .split-button-main {
-  background: rgba(0, 120, 212, 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
 }
 
@@ -138,6 +98,8 @@ onUnmounted(() => {
   height: 16px;
   background: var(--border-strong);
 }
+
+.split-menu { height: 100%; }
 
 .split-button-chevron {
   display: flex;
@@ -157,76 +119,7 @@ onUnmounted(() => {
   background: var(--bg-hover);
 }
 
-.fluent-toggle-split-button.is-open .split-button-main,
-.fluent-toggle-split-button.is-open .split-button-chevron {
+.split-button-chevron[aria-expanded=true] {
   background: var(--bg-hover);
-}
-
-.split-button-flyout {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 1000;
-  margin-top: 4px;
-  min-width: 100%;
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.14);
-  padding: 4px 0;
-}
-
-.flyout-separator {
-  height: 1px;
-  background: var(--border-strong);
-  margin: 4px 0;
-}
-
-.flyout-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 8px 12px;
-  background: transparent;
-  border: none;
-  color: var(--text-primary);
-  font-size: 14px;
-  font-family: var(--font-ui);
-  cursor: pointer;
-  transition: background 0.2s ease;
-  text-align: left;
-}
-
-.flyout-item:hover {
-  background: var(--bg-hover);
-}
-
-.flyout-item:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.flyout-item.is-disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.flyout-item-label {
-  flex: 1;
-}
-
-.dropdown-enter-active {
-  transition: all 0.2s ease;
-}
-
-.dropdown-leave-active {
-  transition: all 0.15s ease;
-}
-
-.dropdown-enter-from,
-.dropdown-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
 }
 </style>

@@ -68,7 +68,8 @@ export function glassMap(width, height, corners) {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
-  const ctx = canvas.getContext('2d')
+  // This canvas is only used to encode CPU pixels, never drawn to the screen.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) return ''
   const image = ctx.createImageData(w, h)
   paintGlassMap(image.data, w, h, corners, ratio)

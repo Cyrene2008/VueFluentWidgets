@@ -5,8 +5,8 @@
       <p>Fluent 媒体播放器组件，用于播放视频和音频。</p>
     </div>
 
-    <FluentControlExample 
-      header-text="视频播放器" 
+    <FluentControlExample id="FluentMediaPlayer"
+      :header-text="text('视频播放器', 'Video player')"
       :source-code="playerCode"
     >
       <template #example>
@@ -23,8 +23,24 @@
       </template>
     </FluentControlExample>
 
-    <FluentControlExample 
-      header-text="音频播放器" 
+    <FluentControlExample id="FluentMediaPlayerElement"
+      :header-text="text('MediaPlayerElement · 静音循环', 'MediaPlayerElement · Muted loop')"
+      :source-code="elementCode"
+    >
+      <template #example>
+        <FluentMediaPlayerElement
+          :src="asset('loop.mp4')" :poster="asset('images/Cyrene01.webp')"
+          class="demo-player" muted loop
+        />
+      </template>
+      <template #options>
+        <p>{{ text('点击播放即可静音循环。MediaPlayerElement 将播放器的属性和事件转交给 MediaPlayer。',
+          'Press play to loop the video without sound. MediaPlayerElement forwards player props and events to MediaPlayer.') }}</p>
+      </template>
+    </FluentControlExample>
+
+    <FluentControlExample
+      :header-text="text('音频播放器', 'Audio player')"
       :source-code="audioCode"
     >
       <template #example>
@@ -44,8 +60,8 @@
       </template>
     </FluentControlExample>
 
-    <FluentControlExample 
-      header-text="图片画廊" 
+    <FluentControlExample id="FluentImageViewer"
+      :header-text="text('图片画廊', 'Image gallery')"
       :source-code="galleryCode"
     >
       <template #example>
@@ -107,7 +123,8 @@
 <script setup>
 import { ref } from 'vue'
 import { 
-  FluentMediaPlayer, 
+  FluentMediaPlayer,
+  FluentMediaPlayerElement,
   FluentImageViewer, 
   FluentPersonPicture, 
   FluentInfoBar, 
@@ -115,7 +132,9 @@ import {
   FluentIcon
 } from 'vue-fluent-widgets'
 import { usePersistentMedia } from '../composables/usePersistentMedia.js'
+import { useDemoLocale } from '../composables/useDemoLocale.js'
 
+const { text } = useDemoLocale()
 const selectedImage = ref(null)
 const previewZoom = ref(1)
 const previewRotation = ref(0)
@@ -153,7 +172,9 @@ const playerCode = `<FluentMediaPlayer
   @minimize="continuePlaying"
 />`
 
-const audioCode = `<FluentMediaPlayer 
+const elementCode = `<FluentMediaPlayerElement src="/loop.mp4" poster="/images/Cyrene01.webp" muted loop />`
+
+const audioCode = `<FluentMediaPlayer
   :src="asset('trimmed_NewPage.mp3')"
   :poster="asset('images/avatar.webp')"
   type="audio"

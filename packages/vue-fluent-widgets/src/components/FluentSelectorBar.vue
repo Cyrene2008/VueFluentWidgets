@@ -1,9 +1,10 @@
 <template>
   <div class="fluent-selector-bar" :class="{ 'is-disabled': disabled }">
-    <div class="selector-bar-items" role="tablist">
+    <div v-tab-list class="selector-bar-items" role="tablist">
       <button
         v-for="(item, index) in items"
         :key="index"
+        type="button"
         class="selector-bar-item"
         :class="{ 'is-selected': selectedIndex === index, 'is-disabled': item.disabled }"
         role="tab"
@@ -16,17 +17,19 @@
         <span class="selector-bar-item-text">{{ item.label }}</span>
         <div class="selector-bar-indicator"></div>
       </button>
+      <slot />
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, provide } from 'vue'
+import { vTabList } from '../utils/tabList.js'
 import FluentIcon from './FluentIcon.vue'
 
 const props = defineProps({
-  items: { type: Array, required: true },
-  modelValue: { type: Number, default: 0 },
+  items: { type: Array, default: () => [] },
+  modelValue: { type: [Number, String], default: 0 },
   disabled: { type: Boolean, default: false }
 })
 
@@ -44,6 +47,12 @@ const selectItem = (index) => {
   if (props.disabled || props.items[index]?.disabled) return
   selectedIndex.value = index
 }
+
+provide('selectorBar', {
+  get selectedKey() { return selectedIndex.value },
+  get disabled() { return props.disabled },
+  select: selectItem
+})
 </script>
 
 <style scoped>

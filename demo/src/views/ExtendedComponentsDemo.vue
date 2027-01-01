@@ -22,13 +22,13 @@
       </div>
 
       <div v-else-if="view === 'calendar-date-picker'" class="calendar-demo">
-        <div class="example-narrow">
+        <div id="FluentCalendarDatePicker" class="example-narrow">
           <FluentCalendarDatePicker v-model="selectedDate" :label="text('日期', 'Date')"
             :first-day-of-week="1" :is-today-highlighted="highlightToday" />
           <p class="status-line" aria-live="polite">{{ text('当前日期', 'Date') }}: {{ selectedDate || text('无', 'None') }}</p>
           <FluentToggleSwitch v-model="highlightToday" :label="text('高亮今天', 'Highlight today')" />
         </div>
-        <div class="example-narrow">
+        <div id="FluentCalendarView" class="example-narrow">
           <FluentSegmented v-model="selectionMode" :items="calendarModes"
             role="group" :aria-label="text('日历选择模式', 'Calendar selection mode')" />
           <FluentCalendarView v-model="dates[selectionMode]" :selection-mode="selectionMode"

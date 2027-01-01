@@ -18,10 +18,10 @@
       <div v-if="showSourceCode" class="code-expander">
         <FluentCard class="source-code-card">
           <div class="source-code-header">
-            <span>源代码</span>
+            <span>{{ zh ? '源代码' : 'Source code' }}</span>
             <FluentButton variant="subtle" size="sm" @click="copyCode">
               <FluentIcon icon="copy" width="14" />
-              复制
+              {{ zh ? '复制' : 'Copy' }}
             </FluentButton>
           </div>
           <div class="source-code-content">
@@ -34,7 +34,7 @@
 </template>
 
 <script setup>
-import { computed, useSlots } from 'vue'
+import { computed, inject, unref, useSlots } from 'vue'
 import FluentCard from './FluentCard.vue'
 import FluentButton from './FluentButton.vue'
 import FluentIcon from './FluentIcon.vue'
@@ -47,6 +47,8 @@ const props = defineProps({
 })
 
 const slots = useSlots()
+const locale = inject('locale', 'zh-CN')
+const zh = computed(() => unref(locale).startsWith('zh'))
 const hasOptions = computed(() => !!slots.options)
 
 const copyCode = () => {

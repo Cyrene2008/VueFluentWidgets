@@ -1,7 +1,7 @@
 <template>
   <div ref="lens" class="glass-lens" :style="filterStyle">
     <!-- feImage percentage lengths need a real viewport, even inside defs. -->
-    <svg v-if="map" width="100%" height="100%" aria-hidden="true" focusable="false">
+    <svg v-if="map" width="100%" height="100%" display="block" aria-hidden="true" focusable="false">
       <defs>
         <filter :id="id" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
           <feImage :href="map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normal" />
@@ -42,18 +42,52 @@ watchEffect(cleanup => {
     map.value = ''
     return
   }
-  // Observe the element, including radius-only prop changes, never pointer movement.
   const radius = props.radius
-  const observer = new ResizeObserver(([entry]) => {
-    const { width, height } = entry.contentRect
-    size.value = Math.min(width, height)
+  let resizeTimer
+  function updateMap(width, height) {
     const style = getComputedStyle(el)
     const corners = [style.borderTopLeftRadius, style.borderTopRightRadius,
       style.borderBottomRightRadius, style.borderBottomLeftRadius]
-    map.value = size.value ? glassMap(width, height, corners.map(value => value || radius)) : ''
+    map.value = glassMap(width, height, corners.map(value => value || radius))
+  }
+  const observer = new ResizeObserver(([entry]) => {
+    clearTimeout(resizeTimer)
+    const { width, height } = entry.contentRect
+    size.value = Math.min(width, height)
+    if (!size.value) map.value = ''
+    else if (!map.value) updateMap(width, height)
+    // feImage stretches the existing map during transitions and window drags.
+    // Only encode a new one when the layout settles.
+    // Let layout transitions (the demo dock uses a 250ms width transition)
+    // settle before encoding another map.  A shorter debounce can publish an
+    // intermediate map when ResizeObserver delivery briefly pauses mid-frame.
+    else resizeTimer = setTimeout(() => updateMap(width, height), 320)
   })
-  observer.observe(el)
-  cleanup(() => observer.disconnect())
+  function stopResizing() {
+    clearTimeout(resizeTimer)
+    observer.disconnect()
+  }
+  // Keep native blur while offscreen. Re-observing delivers the current size,
+  // including any layout changes made while the lens was out of view.
+  let visibility
+  if (window.IntersectionObserver) {
+    visibility = new IntersectionObserver(entries => {
+      if (entries[entries.length - 1].isIntersecting) {
+        observer.observe(el)
+      } else {
+        stopResizing()
+        map.value = ''
+      }
+    }, { rootMargin: '160px', scrollMargin: '160px' })
+    visibility.observe(el)
+  } else {
+    observer.observe(el)
+  }
+  cleanup(() => {
+    visibility?.takeRecords()
+    visibility?.disconnect()
+    stopResizing()
+  })
 }, { flush: 'post' })
 </script>
 

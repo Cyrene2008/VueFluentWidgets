@@ -37,7 +37,7 @@
         <p v-else class="muted">{{ text('该组件没有声明事件。', 'This component declares no events.') }}</p>
         <template v-if="component?.api.exposed?.length">
           <h2 class="subheading">Expose</h2>
-          <ul><li v-for="method in component.api.exposed" :key="method"><code>{{ method }}()</code></li></ul>
+          <ul><li v-for="member in component.api.exposed" :key="member"><code>{{ member }}</code></li></ul>
         </template>
       </section>
     </div>
@@ -70,7 +70,7 @@ const displaySample = sample => {
 .component-detail { max-width: 1000px; }
 .page-header { margin-bottom: 28px; }
 .eyebrow { margin-bottom: 8px; color: var(--accent); font-size: 12px; font-weight: 600; }
-.page-header h1 { margin: 0 0 8px; color: var(--text-primary); font-size: 30px; }
+.page-header h1 { margin: 0 0 8px; color: var(--text-primary); font-size: 30px; overflow-wrap: anywhere; }
 .page-header h1 small { color: var(--text-secondary); font-size: 18px; font-weight: 500; }
 .page-header p, .muted { color: var(--text-secondary); }
 .api-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

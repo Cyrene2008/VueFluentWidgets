@@ -1,24 +1,28 @@
 <template>
-  <div class="demo-app">
+  <FluentTheme
+    class="demo-app peach"
+    :theme="isDark ? 'dark' : 'light'"
+    :locale="language === 'en' ? 'en-US' : 'zh-CN'"
+    :material="pageMaterial"
+    :wallpaper="wallpaper"
+  >
     <NavigationDock
       :items="navItems"
-      :theme-mode="themeMode"
       :language="language"
-      @update:theme-mode="setThemeMode"
       @update:language="setLanguage"
     />
     <div class="demo-main">
-      <main class="demo-content">
+      <main ref="content" class="demo-content">
         <router-view v-slot="{ Component, route }">
-          <Transition name="route-view" mode="out-in">
+          <FluentPageTransition effect="slide" @before-enter="resetScroll" @after-enter="scrollToExample">
             <component :is="Component" :key="route.path" />
-          </Transition>
+          </FluentPageTransition>
         </router-view>
         <DemoFooter />
       </main>
     </div>
     <Transition name="persistent-player">
-      <aside v-if="activeMedia" class="persistent-player" :aria-label="language === 'en' ? 'Persistent media player' : '跨路由媒体播放器'">
+      <FluentMaterialBackdrop v-if="activeMedia" role="complementary" class="persistent-player" :aria-label="language === 'en' ? 'Persistent media player' : '跨路由媒体播放器'">
         <header class="persistent-player__header">
           <div><strong>{{ activeMedia.title }}</strong><span v-if="activeMedia.artist">{{ activeMedia.artist }}</span></div>
           <button type="button" :aria-label="language === 'en' ? 'Close player' : '关闭播放器'" @click="closePersistentMedia">
@@ -41,23 +45,29 @@
           :show-picture-in-picture="activeMedia.type !== 'audio'"
           @loadedmetadata="resumePersistentMedia"
         />
-      </aside>
+      </FluentMaterialBackdrop>
     </Transition>
-  </div>
+  </FluentTheme>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
-import { FluentIcon, FluentMediaPlayer } from 'vue-fluent-widgets'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
+import { FluentIcon, FluentMaterialBackdrop, FluentMediaPlayer, FluentPageTransition, FluentTheme } from 'vue-fluent-widgets'
 import NavigationDock from './components/NavigationDock.vue'
 import DemoFooter from './components/DemoFooter.vue'
+import { preference, provideDemoAppearance } from './composables/useDemoAppearance.js'
 import { provideDemoLocale } from './composables/useDemoLocale.js'
 import { providePersistentMedia } from './composables/usePersistentMedia.js'
 
-const themeMode = ref('light')
-const language = ref(localStorage.getItem('demo-language') === 'en' ? 'en' : 'zh')
+const { themeMode, material, wallpaper } = provideDemoAppearance()
+// The page, dock and every inherited card share this setting. Reserve SVG
+// refraction and pointer highlights for the dedicated glass examples.
+const pageMaterial = computed(() => material.value === 'liquid-glass'
+  ? { type: 'liquid-glass', refraction: false, pointerTracking: false }
+  : material.value)
+const language = preference('demo-language', ['zh', 'en'], 'zh')
 provideDemoLocale(language)
-provide('locale', computed(() => language.value === 'en' ? 'en-US' : 'zh-CN'))
 const activeMedia = ref(null)
 const persistentMediaKey = ref(0)
 const persistentPlayerRef = ref(null)
@@ -76,37 +86,46 @@ const closePersistentMedia = () => {
   activeMedia.value = null
 }
 providePersistentMedia({ startMedia: startPersistentMedia, closeMedia: closePersistentMedia })
-const systemDark = ref(false)
-let colorSchemeQuery
+const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
+const systemDark = ref(colorSchemeQuery.matches)
 const updateSystemDark = event => { systemDark.value = event.matches }
+colorSchemeQuery.addEventListener('change', updateSystemDark)
+onUnmounted(() => colorSchemeQuery.removeEventListener('change', updateSystemDark))
 
 const isDark = computed(() => themeMode.value === 'dark' || (themeMode.value === 'system' && systemDark.value))
-provide('theme', computed(() => isDark.value ? 'dark' : 'light'))
 
-const applyTheme = () => {
+// Overlays teleported to body also need the active palette.
+watch(isDark, dark => {
   const root = document.documentElement
-  root.classList.toggle('theme-dark', isDark.value)
-  root.classList.toggle('theme-light', !isDark.value)
+  root.classList.toggle('theme-dark', dark)
+  root.classList.toggle('theme-light', !dark)
   root.classList.add('peach')
-}
-
-const setThemeMode = mode => { themeMode.value = mode }
-const setLanguage = value => { language.value = value === 'en' ? 'en' : 'zh' }
-
-watch([themeMode, isDark], applyTheme)
-watch(language, value => {
-  localStorage.setItem('demo-language', value)
-  document.documentElement.lang = value === 'en' ? 'en' : 'zh-CN'
 }, { immediate: true })
 
-onMounted(() => {
-  colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
-  systemDark.value = colorSchemeQuery.matches
-  colorSchemeQuery.addEventListener('change', updateSystemDark)
-  applyTheme()
+const setLanguage = value => { language.value = value === 'en' ? 'en' : 'zh' }
+// Vue Router scrolls the window, but the gallery scrolls inside .demo-content.
+const content = ref(null)
+const currentRoute = useRoute()
+const resetScroll = () => content.value?.scrollTo(0, 0)
+const scrollToExample = () => {
+  if (!currentRoute.hash) return
+  const target = document.getElementById(currentRoute.hash.slice(1))
+  if (content.value?.contains(target)) target.scrollIntoView({ block: 'start' })
+}
+onMounted(scrollToExample)
+// Selecting the current search result again leaves the hash unchanged, but
+// should still bring its example back into view after the user scrolls away.
+const stopSectionScroll = useRouter().afterEach((to, from, failure) => {
+  if (to.path !== from.path) return
+  if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return
+  if (to.hash) scrollToExample()
+  else if (from.hash) resetScroll()
 })
+onUnmounted(stopSectionScroll)
 
-onUnmounted(() => colorSchemeQuery?.removeEventListener('change', updateSystemDark))
+watch(language, value => {
+  document.documentElement.lang = value === 'en' ? 'en' : 'zh-CN'
+}, { immediate: true })
 
 const navItems = [
   { id: 'home', label: '首页', to: '/', icon: 'home' },
@@ -124,15 +143,19 @@ const navItems = [
     { id: 'calendar-date-picker', label: 'CalendarDatePicker 日历日期选择器', to: '/calendar-date-picker', icon: 'calendar' },
     { id: 'combo-box', label: 'ComboBox 组合框', to: '/combo-box', icon: 'list' },
     { id: 'datepicker', label: 'DatePicker 日期选择器', to: '/datepicker', icon: 'calendar' },
+    { id: 'file-picker', label: 'FilePicker 文件选择器', to: '/file-picker', icon: 'folder-open-20-regular', keywords: '目录 文件夹 多选 folder directory storage picker' },
     { id: 'dropdownbutton', label: 'DropDownButton 下拉按钮', to: '/dropdownbutton', icon: 'dropdown-button' },
     { id: 'hyperlinkbutton', label: 'HyperlinkButton 超链接按钮', to: '/hyperlinkbutton', icon: 'hyperlink' },
     { id: 'input', label: 'Input 输入框', to: '/input', icon: 'text-field' },
+    { id: 'ink', label: 'InkCanvas 手写画布与工具栏', to: '/ink', icon: 'pen-20-regular', keywords: 'InkToolbar 手写工具栏' },
     { id: 'listbox', label: 'ListBox 列表框', to: '/listbox', icon: 'list-box' },
     { id: 'numberbox', label: 'NumberBox 数字输入框', to: '/numberbox', icon: 'number' },
     { id: 'passwordbox', label: 'PasswordBox 密码框', to: '/passwordbox', icon: 'password' },
     { id: 'radio', label: 'RadioButton 单选按钮', to: '/radio', icon: 'radio-button' },
+    { id: 'range-tags', label: '区间滑块与标签输入', to: '/range-tags', icon: 'options', keywords: 'RangeSlider TagInput' },
     { id: 'repeatbutton', label: 'RepeatButton 重复按钮', to: '/repeatbutton', icon: 'repeat-button' },
     { id: 'rich-edit-box', label: 'RichEditBox 富文本编辑框', to: '/rich-edit-box', icon: 'text-field' },
+    { id: 'searchbox', label: 'SearchBox 搜索框', to: '/searchbox', icon: 'search' },
     { id: 'select', label: 'Select 选择器', to: '/select', icon: 'list' },
     { id: 'slider', label: 'Slider 滑块', to: '/slider', icon: 'slider' },
     { id: 'splitbutton', label: 'SplitButton 分割按钮', to: '/splitbutton', icon: 'split-button' },
@@ -144,6 +167,7 @@ const navItems = [
   { id: 'layout', label: '布局', icon: 'layout', children: [
     { id: 'card', label: 'Card 卡片', to: '/card', icon: 'card' },
     { id: 'expander', label: 'Expander 折叠面板', to: '/expander', icon: 'expander' },
+    { id: 'panels', label: '自适应面板', to: '/panels', icon: 'layout', keywords: 'Border 边框 LayoutPanel 布局面板 WrapPanel 换行面板 TwoPaneView 双窗格视图 Viewbox 缩放容器 VariableSizedWrapGrid 可变尺寸网格' },
     { id: 'tabs', label: 'Tabs 标签页', to: '/tabs', icon: 'tabs' }
   ]},
   { id: 'feedback', label: '反馈', icon: 'feedback', children: [
@@ -161,7 +185,8 @@ const navItems = [
   ]},
   { id: 'navigation', label: '导航', icon: 'navigation', children: [
     { id: 'breadcrumbbar', label: 'BreadcrumbBar 面包屑导航', to: '/breadcrumbbar', icon: 'breadcrumb' },
-    { id: 'commandbar', label: 'CommandBar 命令栏', to: '/commandbar', icon: 'command-bar' },
+    { id: 'commandbar', label: 'CommandBar 命令栏', to: '/commandbar', icon: 'command-bar', keywords: 'StandardUICommand XamlUICommand 标准命令 快捷键 createStandardCommand createCommand executeShortcut' },
+    { id: 'context-menu', label: 'ContextMenu 右键与弹出菜单', to: '/context-menu', icon: 'menu-bar', keywords: '上下文菜单 MenuFlyout CommandBarFlyout 命令栏弹出面板 ToggleSplitButton 切换分割按钮 RadioButtons 单选按钮组' },
     { id: 'menubar', label: 'MenuBar 菜单栏', to: '/menubar', icon: 'menu-bar' },
     { id: 'navigationview', label: 'NavigationView 导航视图', to: '/navigationview', icon: 'navigation-view' },
     { id: 'pivot', label: 'Pivot 枢轴', to: '/pivot', icon: 'pivot' },
@@ -170,20 +195,29 @@ const navItems = [
     { id: 'treeview', label: 'TreeView 树形视图', to: '/treeview', icon: 'tree-view' }
   ]},
   { id: 'collections', label: '集合', icon: 'collections', children: [
+    { id: 'chart', label: 'Chart 图表', to: '/chart', icon: 'data-line-20-regular' },
     { id: 'data-grid', label: 'DataGrid 数据表格', to: '/data-grid', icon: 'grid-view' },
     { id: 'flipview', label: 'FlipView 翻转视图', to: '/flipview', icon: 'flip-view' },
     { id: 'gridview', label: 'GridView 网格视图', to: '/gridview', icon: 'grid-view' },
     { id: 'listview', label: 'ListView 列表视图', to: '/listview', icon: 'list-view' },
-    { id: 'interaction-patterns', label: 'Interactions 扩展交互', to: '/interaction-patterns', icon: 'gesture' },
-    { id: 'mediaplayer', label: 'MediaPlayer 媒体播放器', to: '/mediaplayer', icon: 'media-player' }
+    { id: 'table-view', label: 'TableView 表格与分页', to: '/table-view', icon: 'table-20-regular', keywords: '表格视图 PagerControl 数字分页 VirtualList 虚拟列表 ItemContainer 项目容器' },
+    { id: 'interaction-patterns', label: 'Interactions 扩展交互', to: '/interaction-patterns', icon: 'gesture' }
+  ]},
+  { id: 'media', label: '媒体', icon: 'movies-and-tv-20-regular', children: [
+    { id: 'animated-visual-player', label: 'AnimatedVisualPlayer 动画播放器', to: '/animated-visual-player', icon: 'play-circle-20-regular', keywords: '帧动画 倒放 animation frames' },
+    { id: 'capture-element', label: 'CaptureElement 相机预览', to: '/capture-element', icon: 'camera-20-regular', keywords: '摄像头 拍照 camera preview MediaStream' },
+    { id: 'map-control', label: 'MapControl 地图', to: '/map-control', icon: 'map-20-regular', keywords: '离线地图 标记 路线 GeoJSON markers' },
+    { id: 'mediaplayer', label: 'MediaPlayer 媒体播放器', to: '/mediaplayer', icon: 'media-player', keywords: 'MediaPlayerElement 媒体播放器元素 ImageViewer 图片查看器' }
   ]},
   { id: 'scrolling', label: '滚动', icon: 'scrolling', children: [
     { id: 'pipspager', label: 'PipsPager 分页指示器', to: '/pipspager', icon: 'pips-pager' },
+    { id: 'scroll-view', label: 'ScrollView 缩放与分区滚动', to: '/scroll-view', icon: 'semantic-zoom', keywords: 'AnnotatedScrollBar 分区滚动条 标注滚动条' },
     { id: 'scrollviewer', label: 'ScrollViewer 滚动视图', to: '/scrollviewer', icon: 'scroll-viewer' },
     { id: 'semanticzoom', label: 'SemanticZoom 语义缩放', to: '/semanticzoom', icon: 'semantic-zoom' }
   ]},
   { id: 'other', label: '其他', icon: 'more', children: [
     { id: 'icon', label: 'Icon 图标', to: '/icon', icon: 'icon' },
+    { id: 'shape', label: 'Shape 形状与线条', to: '/shape', icon: 'shapes-20-regular', keywords: 'Line RadialGradientBrush Path SVG 径向渐变 路径' },
     { id: 'fullscreen', label: 'Fullscreen 全屏', to: '/fullscreen', icon: 'fullscreen' },
     { id: 'personpicture', label: 'PersonPicture 人物图片', to: '/personpicture', icon: 'person' },
     { id: 'rating', label: 'Rating 评分', to: '/rating', icon: 'rating' },
@@ -196,7 +230,7 @@ const navItems = [
       { id: 'typography', label: '字体排版', to: '/typography', icon: 'text' }
     ]},
     { id: 'animations', label: '动画效果', icon: 'animation', children: [
-      { id: 'transitions', label: '过渡动画', to: '/transitions', icon: 'transition' },
+      { id: 'transitions', label: '过渡动画', to: '/transitions', icon: 'transition', keywords: 'PageTransition 页面转场 前钻 滑动 淡入淡出 ConnectedAnimation 共享元素' },
       { id: 'gestures', label: '手势交互', to: '/gestures', icon: 'gesture' }
     ]}
   ]}
@@ -224,7 +258,30 @@ body {
   display: flex;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   min-height: 0;
+  overflow: hidden;
+}
+
+/* Mica paints its own wallpaper. Acrylic and glass sample the layer behind them. */
+.demo-app:is(.mb-acrylic, .mb-liquid-glass):not(.mb-fallback) {
+  --demo-veil: color-mix(in srgb, var(--bg-base) 24%, transparent);
+  background: linear-gradient(var(--demo-veil), var(--demo-veil)), var(--mica-wallpaper) center / cover;
+  --bg-card: color-mix(in srgb, var(--bg-card-solid) 64%, transparent);
+}
+
+.demo-app.mb-liquid-glass:not(.mb-fallback) {
+  --demo-veil: color-mix(in srgb, var(--bg-base) 54%, transparent);
+  --bg-card: color-mix(in srgb, var(--bg-card-solid) 48%, transparent);
+  --text-secondary: color-mix(in srgb, var(--text-primary) 85%, var(--bg-base));
+}
+
+.demo-app.mb-solid, .demo-app.mb-fallback {
+  --bg-card: var(--bg-card-solid);
+}
+
+.demo-app:is(.mb-acrylic, .mb-liquid-glass, .mb-mica, .mb-mica-alt) .control-example-frame .example-display {
+  background: transparent;
 }
 
 .demo-main {
@@ -235,7 +292,7 @@ body {
   flex-direction: column;
 }
 
-.persistent-player {
+.demo-app .persistent-player {
   position: fixed;
   right: 20px;
   bottom: max(20px, env(safe-area-inset-bottom));
@@ -244,9 +301,10 @@ body {
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  background: var(--bg-card-solid);
   box-shadow: var(--shadow-16);
 }
+
+.persistent-player:is(.mb-none, .mb-liquid-glass) { background: var(--bg-acrylic); }
 
 .persistent-player__header { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 8px 7px 12px; color: var(--text-primary); }
 .persistent-player__header div { display: flex; min-width: 0; flex-direction: column; }
@@ -262,38 +320,16 @@ body {
   flex: 1;
   min-height: 0;
   padding: 40px 40px 80px;
+  scroll-padding-top: 20px;
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  background: var(--bg-base);
 }
 
 .demo-content > :not(.demo-footer) {
   width: 100%;
   max-width: 1280px !important;
   margin-inline: auto;
-}
-
-.route-view-enter-active,
-.route-view-leave-active {
-  transition: opacity var(--duration-normal) var(--ease-standard), transform var(--duration-normal) var(--ease-standard);
-}
-
-.route-view-enter-from {
-  opacity: 0;
-  transform: translateX(18px);
-}
-
-.route-view-leave-to {
-  opacity: 0;
-  transform: translateX(-10px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .route-view-enter-active,
-  .route-view-leave-active {
-    transition: none;
-  }
 }
 
 .demo-section {
@@ -335,13 +371,14 @@ body {
 @media (max-width: 768px) {
   .demo-content {
     padding: 72px 16px 24px;
+    scroll-padding-top: 72px;
   }
 
   .demo-section {
     padding: 18px;
   }
 
-  .persistent-player { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
+  .demo-app .persistent-player { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
 }
 
 @media (max-width: 420px) {

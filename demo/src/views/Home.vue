@@ -10,7 +10,7 @@
           <FluentIcon icon="code-20-regular" :width="20" />
           {{ text('查看 GitHub 仓库', 'View on GitHub') }}
         </FluentButton>
-        <FluentButton variant="secondary" size="lg" @click="$router.push('/button')">
+        <FluentButton variant="secondary" size="lg" @click="$router.push('/docs/components')">
           <FluentIcon icon="apps-list-20-regular" :width="20" />
           {{ text('浏览组件', 'Browse components') }}
         </FluentButton>
@@ -27,8 +27,8 @@
         <span class="stat-label">{{ text('组件', 'Components') }}</span>
       </div>
       <div class="stat-item">
-        <span class="stat-value">4</span>
-        <span class="stat-label">{{ text('材质效果', 'Materials') }}</span>
+        <span class="stat-value">{{ Object.keys(materials).length }}</span>
+        <span class="stat-label">{{ text('材质选项', 'Material choices') }}</span>
       </div>
       <div class="stat-item">
         <span class="stat-value">Vue 3</span>
@@ -43,40 +43,40 @@
     <div class="features-section">
       <h2>{{ text('主要特性', 'Highlights') }}</h2>
       <div class="features-grid">
-        <div class="feature-card">
+        <FluentMaterialBackdrop class="feature-card">
           <FluentIcon icon="paint-brush-20-regular" :width="32" />
           <h3>Fluent Design</h3>
           <p>{{ text('完全遵循微软 Fluent Design System 设计规范', 'Built around Microsoft Fluent Design conventions') }}</p>
-        </div>
-        <div class="feature-card">
+        </FluentMaterialBackdrop>
+        <FluentMaterialBackdrop class="feature-card">
           <FluentIcon icon="layer-20-regular" :width="32" />
           <h3>{{ text('材质效果', 'Material effects') }}</h3>
           <p>{{ text('支持 Solid、Acrylic、Mica、Liquid Glass 等材质', 'Includes Solid, Acrylic, Mica, and Liquid Glass materials') }}</p>
-        </div>
-        <div class="feature-card">
+        </FluentMaterialBackdrop>
+        <FluentMaterialBackdrop class="feature-card">
           <FluentIcon icon="code-20-regular" :width="32" />
           <h3>{{ text('Vue 3 原生', 'Native Vue 3') }}</h3>
           <p>{{ text('使用 Composition API，完美支持 TypeScript', 'Composition API architecture with TypeScript support') }}</p>
-        </div>
-        <div class="feature-card">
+        </FluentMaterialBackdrop>
+        <FluentMaterialBackdrop class="feature-card">
           <FluentIcon icon="accessibility-20-regular" :width="32" />
           <h3>{{ text('无障碍访问', 'Accessibility') }}</h3>
           <p>{{ text('完整的 ARIA 支持，键盘导航友好', 'ARIA semantics and keyboard-friendly navigation') }}</p>
-        </div>
+        </FluentMaterialBackdrop>
       </div>
     </div>
 
     <div class="categories-section">
       <h2>{{ text('组件分类', 'Component categories') }}</h2>
       <div class="categories-grid">
-        <div v-for="category in categories" :key="category.id" class="category-card">
+        <FluentMaterialBackdrop v-for="category in categories" :key="category.id" class="category-card">
           <h3>{{ text(category.label, category.englishLabel) }}</h3>
           <ul>
             <li v-for="item in category.items" :key="item.id">
               <router-link :to="item.to">{{ text(item.label, item.englishLabel || item.label) }}</router-link>
             </li>
           </ul>
-        </div>
+        </FluentMaterialBackdrop>
       </div>
     </div>
 
@@ -111,11 +111,12 @@
 </template>
 
 <script setup>
-import { FluentIcon, FluentButton, FluentCard, FluentLiquidGlass } from 'vue-fluent-widgets'
+import { FluentIcon, FluentButton, FluentCard, FluentLiquidGlass, FluentMaterialBackdrop } from 'vue-fluent-widgets'
 import { componentCatalog } from '../data/componentCatalog.js'
+import { materials } from '../composables/useDemoAppearance.js'
 import { useDemoLocale } from '../composables/useDemoLocale.js'
 
-const componentCount = componentCatalog.filter(component => !component.internal).length
+const componentCount = componentCatalog.length
 const { text } = useDemoLocale()
 
 const openRepository = () => {
@@ -130,7 +131,10 @@ const categories = [
       { id: 'button', label: 'Button', to: '/button' },
       { id: 'checkbox', label: 'CheckBox', to: '/checkbox' },
       { id: 'input', label: 'Input', to: '/input' },
-      { id: 'select', label: 'Select', to: '/select' }
+      { id: 'file-picker', label: '文件选择器', englishLabel: 'File picker', to: '/file-picker' },
+      { id: 'select', label: 'Select', to: '/select' },
+      { id: 'range-tags', label: '区间滑块与标签输入', englishLabel: 'RangeSlider & TagInput', to: '/range-tags' },
+      { id: 'searchbox', label: '搜索框', englishLabel: 'SearchBox', to: '/searchbox' }
     ]
   },
   {
@@ -140,7 +144,8 @@ const categories = [
       { id: 'modal', label: 'Modal', to: '/modal' },
       { id: 'toast', label: 'Toast', to: '/toast' },
       { id: 'infobar', label: 'InfoBar', to: '/infobar' },
-      { id: 'tooltip', label: 'Tooltip', to: '/tooltip' }
+      { id: 'tooltip', label: 'Tooltip', to: '/tooltip' },
+      { id: 'context-menu', label: '右键与弹出菜单', englishLabel: 'ContextMenu & flyouts', to: '/context-menu' }
     ]
   },
   {
@@ -149,8 +154,31 @@ const categories = [
     items: [
       { id: 'navigationview', label: 'NavigationView', to: '/navigationview' },
       { id: 'menubar', label: 'MenuBar', to: '/menubar' },
+      { id: 'commandbar', label: '命令栏与快捷键', englishLabel: 'Commands & shortcuts', to: '/commandbar' },
       { id: 'tabs', label: 'Tabs', to: '/tabs' },
-      { id: 'treeview', label: 'TreeView', to: '/treeview' }
+      { id: 'treeview', label: 'TreeView', to: '/treeview' },
+      { id: 'scroll-view', label: '缩放与分区滚动', englishLabel: 'ScrollView & annotations', to: '/scroll-view' }
+    ]
+  },
+  {
+    id: 'data',
+    label: '数据与布局', englishLabel: 'Data & layout',
+    items: [
+      { id: 'chart', label: '交互式图表', englishLabel: 'Chart', to: '/chart' },
+      { id: 'data-grid', label: '数据表格', englishLabel: 'DataGrid', to: '/data-grid' },
+      { id: 'table-view', label: '表格与分页', englishLabel: 'TableView & paging', to: '/table-view' },
+      { id: 'virtual-list', label: '虚拟列表', englishLabel: 'VirtualList', to: '/table-view#FluentVirtualList' },
+      { id: 'panels', label: '自适应面板', englishLabel: 'Adaptive panels', to: '/panels' }
+    ]
+  },
+  {
+    id: 'media',
+    label: '媒体', englishLabel: 'Media',
+    items: [
+      { id: 'animated-visual-player', label: '动画播放器', englishLabel: 'AnimatedVisualPlayer', to: '/animated-visual-player' },
+      { id: 'capture-element', label: '相机预览', englishLabel: 'Camera preview', to: '/capture-element' },
+      { id: 'map-control', label: '离线地图', englishLabel: 'Offline map', to: '/map-control' },
+      { id: 'mediaplayer', label: '媒体播放器', englishLabel: 'MediaPlayer', to: '/mediaplayer' }
     ]
   },
   {
@@ -158,8 +186,11 @@ const categories = [
     label: '高级功能', englishLabel: 'Advanced',
     items: [
       { id: 'material', label: '材质系统', englishLabel: 'Materials', to: '/material' },
-      { id: 'mediaplayer', label: '媒体播放器', englishLabel: 'MediaPlayer', to: '/mediaplayer' },
-        { id: 'rating', label: 'Rating', to: '/rating' }
+      { id: 'shape', label: '形状与线条', englishLabel: 'Shapes & lines', to: '/shape' },
+      { id: 'transitions', label: '页面转场', englishLabel: 'Page transitions', to: '/transitions#FluentPageTransition' },
+      { id: 'connected-animation', label: '共享元素转场', englishLabel: 'Connected animation', to: '/transitions#FluentConnectedAnimation' },
+      { id: 'rating', label: 'Rating', to: '/rating' },
+      { id: 'ink', label: '手写画布与工具栏', englishLabel: 'InkCanvas & toolbar', to: '/ink' }
     ]
   }
 ]
@@ -167,6 +198,7 @@ const categories = [
 
 <style scoped>
 .home-page {
+  --home-accent: color-mix(in srgb, var(--accent) 68%, var(--text-primary));
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -179,7 +211,7 @@ const categories = [
 .hero-section h1 {
   font-size: 48px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--home-accent);
   margin-bottom: 16px;
 }
 
@@ -217,7 +249,7 @@ const categories = [
 .stat-value {
   font-size: 32px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--home-accent);
 }
 
 .stat-label {
@@ -252,7 +284,6 @@ const categories = [
   align-items: center;
   text-align: center;
   padding: 24px;
-  background: var(--bg-card);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
 }
@@ -276,7 +307,6 @@ const categories = [
 
 .category-card {
   padding: 24px;
-  background: var(--bg-card);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
 }
@@ -298,7 +328,7 @@ const categories = [
 }
 
 .category-card a {
-  color: var(--accent);
+  color: var(--home-accent);
   text-decoration: none;
   font-size: 14px;
 }

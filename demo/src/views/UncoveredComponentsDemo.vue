@@ -6,7 +6,7 @@
     </div>
 
     <template v-if="group === 'control-primitives'">
-      <FluentControlExample header-text="TextBox 文本框" :source-code="codes.textBox">
+      <FluentControlExample id="FluentTextBox" header-text="TextBox 文本框" :source-code="codes.textBox">
         <template #example>
           <div class="narrow-stack">
             <FluentTextBox v-model="textValue" label="项目名称" prefix="ID" suffix=".vue" clearable :max-length="32" description="支持前后缀、清除和校验状态。" />
@@ -15,9 +15,9 @@
         </template>
       </FluentControlExample>
 
-      <FluentControlExample header-text="ToggleSwitch 与 ToggleButton" :source-code="codes.toggles">
+      <FluentControlExample id="FluentToggleSwitch" header-text="ToggleSwitch 与 ToggleButton" :source-code="codes.toggles">
         <template #example>
-          <div class="inline-controls">
+          <div id="FluentToggleButton" class="inline-controls">
             <FluentToggleSwitch v-model="notifications" label="通知" />
             <FluentToggleButton v-model="pinned" icon="pin-20-regular" label="固定" />
             <span class="status-line">{{ text('通知', 'Notifications') }} {{ notifications ? text('已开启', 'on') : text('已关闭', 'off') }}, {{ text('固定', 'pin') }} {{ pinned ? text('已开启', 'on') : text('已关闭', 'off') }}</span>
@@ -25,7 +25,7 @@
         </template>
       </FluentControlExample>
 
-      <FluentControlExample header-text="Segmented 分段选择器" :source-code="codes.segmented">
+      <FluentControlExample id="FluentSegmented" header-text="Segmented 分段选择器" :source-code="codes.segmented">
         <template #example>
           <div class="narrow-stack">
             <FluentSegmented v-model="density" :items="densityOptions" />
@@ -36,7 +36,7 @@
     </template>
 
     <template v-else-if="group === 'interaction-patterns'">
-      <FluentControlExample header-text="ItemsView 项目视图" :source-code="codes.itemsView">
+      <FluentControlExample id="FluentItemsView" header-text="ItemsView 项目视图" :source-code="codes.itemsView">
         <template #example>
           <div class="wide-stack">
             <FluentItemsView v-model:selected-items="selectedItems" :items="items" layout="grid" :columns="3" selection-mode="multiple" item-invoked-enabled @invoke="lastAction = `打开 ${$event.item.title}`">
@@ -47,7 +47,7 @@
         </template>
       </FluentControlExample>
 
-      <FluentControlExample header-text="TabView 标签视图" :source-code="codes.tabView">
+      <FluentControlExample id="FluentTabView" header-text="TabView 标签视图" :source-code="codes.tabView">
         <template #example>
           <FluentTabView v-model="activeTab" :tabs="tabs" closable @close="closeTab">
             <template #default="{ activeIndex }"><div class="tab-panel">{{ tabs[activeIndex]?.content || '标签已关闭' }}</div></template>
@@ -55,7 +55,7 @@
         </template>
       </FluentControlExample>
 
-      <FluentControlExample header-text="Popup 弹出层" :source-code="codes.popup">
+      <FluentControlExample id="FluentPopup" header-text="Popup 弹出层" :source-code="codes.popup">
         <template #example>
           <div class="narrow-stack">
             <FluentButton id="popup-anchor" @click="popupOpen = true">打开 Popup</FluentButton>
@@ -68,10 +68,10 @@
         <template #example>
           <div class="touch-grid">
             <FluentPullToRefresh :threshold="60" @refresh="refreshItems">
-              <div class="touch-list"><strong>下拉刷新</strong><span v-for="item in refreshList" :key="item">{{ item }}</span></div>
+              <div id="FluentPullToRefresh" class="touch-list"><strong>下拉刷新</strong><span v-for="item in refreshList" :key="item">{{ item }}</span></div>
             </FluentPullToRefresh>
             <FluentSwipeControl :left-actions="leftActions" :right-actions="rightActions" :threshold="72" @action="lastAction = `执行 ${$event.label}`">
-              <div class="swipe-row"><strong>触屏左右滑动</strong><span>{{ lastAction }}</span></div>
+              <div id="FluentSwipeControl" class="swipe-row"><strong>触屏左右滑动</strong><span>{{ lastAction }}</span></div>
             </FluentSwipeControl>
           </div>
         </template>
@@ -79,7 +79,7 @@
     </template>
 
     <template v-else>
-      <FluentControlExample header-text="EmptyState 空状态" :source-code="codes.emptyState">
+      <FluentControlExample id="FluentEmptyState" header-text="EmptyState 空状态" :source-code="codes.emptyState">
         <template #example>
           <FluentEmptyState icon="folder-open-20-regular" title="暂无项目" description="创建第一个项目后，它会显示在这里。">
             <template #action><FluentButton variant="primary" @click="emptyAction = '已请求创建项目'">创建项目</FluentButton></template>
@@ -88,7 +88,7 @@
         </template>
       </FluentControlExample>
 
-      <FluentControlExample header-text="Result 结果页" :source-code="codes.result">
+      <FluentControlExample id="FluentResult" header-text="Result 结果页" :source-code="codes.result">
         <template #example>
           <div class="wide-stack">
             <FluentSegmented v-model="resultStatus" :items="resultOptions" />
@@ -99,7 +99,7 @@
         </template>
       </FluentControlExample>
 
-      <FluentControlExample header-text="Skeleton 骨架屏" :source-code="codes.skeleton">
+      <FluentControlExample id="FluentSkeleton" header-text="Skeleton 骨架屏" :source-code="codes.skeleton">
         <template #example>
           <div class="wide-stack">
             <FluentToggleSwitch v-model="loading" label="加载状态" />
@@ -213,4 +213,7 @@ const codes = {
 .skeleton-layout > div { display: flex; gap: 10px; }
 .loaded-content span { color: var(--text-secondary); }
 @media (max-width: 720px) { .touch-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  #FluentItemsView :deep(.items-view-item) { grid-column: 1 / -1; }
+}
 </style>

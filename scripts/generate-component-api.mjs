@@ -124,7 +124,8 @@ const parseSlots = template => {
       } else if (attribute.type === 7 && attribute.name === 'bind') {
         const argument = attribute.arg?.content || 'dynamic'
         if (argument === 'name') name = `dynamic: ${attribute.exp?.content || 'name'}`
-        else props.push(argument)
+        // Vue compiles <slot :active-index="..."> to a prop named activeIndex.
+        else props.push(argument.replace(/-(\w)/g, (_, letter) => letter.toUpperCase()))
       }
     }
     const key = `${name}|${props.join(',')}`

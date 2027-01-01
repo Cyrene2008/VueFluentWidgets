@@ -12,7 +12,9 @@
     "docs:check": "node scripts/generate-component-api.mjs --check && node scripts/generate-component-docs.mjs --check",
     "preview": "bun --cwd demo preview",
     "test": "node --test",
-    "test:browser": "bun run build && node --test tests/browser.mjs"
+    "test:appearance": "node demo/tests/appearance.mjs",
+    "test:demo": "node demo/tests/components.mjs",
+    "test:browser": "bun run build && node --test tests/browser.mjs demo/tests/catalog.mjs"
   },
   "keywords": ["vue", "fluent", "design-system", "winui3", "components"],
   "license": "MIT",

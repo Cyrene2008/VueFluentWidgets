@@ -17,7 +17,7 @@
           {{ text('Vue 组件标签', 'Vue component template') }}
           <textarea v-model="templateText" rows="14" spellcheck="false" />
         </label>
-         <p class="playground-note">{{ text('每个组件会加载覆盖全部 Props 的示例模板。复杂 items、scoped slot、事件和组件嵌套请打开对应组件示例。', 'Every component starts with an all-props template. Open its dedicated demo for complex items, scoped slots, and events.') }}</p>
+        <p class="playground-note">{{ text('示例中的 state 可用来绑定交互值。修改模板会重置预览，完整属性见组件文档。', 'Use state for interactive bindings. Editing the template resets the preview. See the component docs for every prop.') }}</p>
       </aside>
 
       <section class="playground-preview">
@@ -76,6 +76,7 @@ onErrorCaptured((error, instance, info) => {
 const compileTemplate = async source => {
   const version = ++compileVersion
   try {
+    // Resolve components through the same Vue runtime that mounted the app.
     const { code } = compile(source, { mode: 'function' })
     const render = new Function('Vue', code)(VueRuntime)
     const nextComponent = defineComponent({
@@ -83,9 +84,13 @@ const compileTemplate = async source => {
       components: Widgets,
       setup() {
         const asset = path => `${import.meta.env.BASE_URL}${path}`
-        return { asset }
-      },
-      render
+        const initial = catalogItem(selectedName.value)?.api.playgroundState || {}
+        // The browser compiler uses with (_ctx). Give it the preview bindings
+        // directly so symbol lookups don't go through Vue's instance proxy.
+        const scope = { asset, text, state: VueRuntime.reactive(structuredClone(initial)) }
+        const cache = []
+        return () => render(scope, cache)
+      }
     })
     compileError.value = ''
     renderError.value = ''

@@ -47,6 +47,30 @@ import { FluentButton, FluentMediaPlayer } from 'vue-fluent-widgets'
 
 完整组件文档见仓库根目录 [COMPONENTS.md](https://github.com/Cyrene2008/VueFluentWidgets/blob/Cyrene/COMPONENTS.md)（[English](https://github.com/Cyrene2008/VueFluentWidgets/blob/Cyrene/COMPONENTS_EN.md)）。
 
+## 表格与文件选择
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import { FluentFilePicker, FluentTableView } from 'vue-fluent-widgets'
+import 'vue-fluent-widgets/style.css'
+
+const files = ref([])
+const rows = ref([{ id: 1, name: 'Notes', count: 2 }])
+const columns = [
+  { key: 'name', label: '名称', sortable: true, resizable: true },
+  { key: 'count', label: '数量', editable: true }
+]
+</script>
+
+<template>
+  <FluentTableView v-model:items="rows" :columns="columns" filterable />
+  <FluentFilePicker v-model="files" label="附件" accept=".pdf,image/*" multiple />
+</template>
+```
+
+拖动表头分隔线或聚焦后按左右方向键调整列宽。双击数量单元格进入编辑，按 Enter 提交、Esc 取消。文件选择器返回 `File[]`，支持拖放，不会自动上传。若使用 `FluentCaptureElement` 访问摄像头，需要 HTTPS 或 localhost，以及用户授权。
+
 ## 主题
 
 默认主题使用 Fluent 蓝色，`FluentTheme` 默认材质为 `acrylic`：

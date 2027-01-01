@@ -1,8 +1,11 @@
 <template>
   <button
     class="fluent-selector-bar-item"
-    :class="{ 'is-selected': isSelected, 'is-disabled': disabled }"
-    :disabled="disabled"
+    type="button"
+    role="tab"
+    :aria-selected="isSelected"
+    :class="{ 'is-selected': isSelected, 'is-disabled': isDisabled }"
+    :disabled="isDisabled"
     @click="select"
   >
     <FluentIcon v-if="icon" :icon="icon" :width="16" />
@@ -21,11 +24,12 @@ const props = defineProps({
   disabled: { type: Boolean, default: false }
 })
 
-const selectorBar = inject('selectorBar')
+const selectorBar = inject('selectorBar', null)
+const isDisabled = computed(() => props.disabled || selectorBar?.disabled)
 const isSelected = computed(() => selectorBar?.selectedKey === props.itemKey)
 
 const select = () => {
-  if (!props.disabled) {
+  if (!isDisabled.value) {
     selectorBar?.select(props.itemKey)
   }
 }

@@ -14,7 +14,7 @@ const props = defineProps({
   disabled: { type: Boolean, default: false }
 })
 
-const pivot = inject('pivot')
+const pivot = inject('pivot', null)
 const isActive = computed(() => pivot?.activeKey === props.itemKey)
 </script>
 

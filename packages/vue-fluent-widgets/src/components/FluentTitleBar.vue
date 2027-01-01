@@ -1,17 +1,16 @@
 <template>
   <div class="fluent-title-bar" :class="{ 'is-draggable': draggable }">
-    <div class="title-bar-drag-region" v-if="draggable"></div>
     <div class="title-bar-content">
       <slot></slot>
     </div>
     <div v-if="showWindowControls" class="title-bar-controls">
-      <button class="title-bar-button minimize" @click="$emit('minimize')">
+      <button class="title-bar-button minimize" type="button" :aria-label="zh ? '最小化' : 'Minimize'" @click="$emit('minimize')">
         <FluentIcon icon="subtract-16-regular" :width="16" />
       </button>
-      <button class="title-bar-button maximize" @click="$emit('maximize')">
+      <button class="title-bar-button maximize" type="button" :aria-label="zh ? '最大化' : 'Maximize'" @click="$emit('maximize')">
         <FluentIcon icon="maximize-16-regular" :width="16" />
       </button>
-      <button class="title-bar-button close" @click="$emit('close')">
+      <button class="title-bar-button close" type="button" :aria-label="zh ? '关闭' : 'Close'" @click="$emit('close')">
         <FluentIcon icon="dismiss-16-regular" :width="16" />
       </button>
     </div>
@@ -19,9 +18,13 @@
 </template>
 
 <script setup>
+import { computed, inject, unref } from 'vue'
 import FluentIcon from './FluentIcon.vue'
 
-const props = defineProps({
+const locale = inject('locale', 'zh-CN')
+const zh = computed(() => unref(locale).startsWith('zh'))
+
+defineProps({
   draggable: { type: Boolean, default: true },
   showWindowControls: { type: Boolean, default: false }
 })
@@ -39,14 +42,20 @@ defineEmits(['minimize', 'maximize', 'close'])
   user-select: none;
 }
 
-.title-bar-drag-region {
-  position: absolute;
-  inset: 0;
+.fluent-title-bar.is-draggable {
   -webkit-app-region: drag;
+}
+
+.is-draggable :slotted(:is(button, a, input, select, textarea, [tabindex], [contenteditable])) {
+  -webkit-app-region: no-drag;
 }
 
 .title-bar-content {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 0 16px;
   font-size: 12px;
   color: var(--text-secondary);

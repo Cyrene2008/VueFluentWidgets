@@ -78,6 +78,7 @@ const dropdownRef = ref(null)
 const dropdownStyle = ref({ top: '-10000px', left: '-10000px' })
 const isOpen = ref(false)
 const highlightedIndex = ref(-1)
+let blurTimer
 
 const filteredSuggestions = computed(() => {
   if (!props.modelValue) return props.suggestions
@@ -112,6 +113,7 @@ const onInput = (event) => {
 }
 
 const onFocus = (event) => {
+  clearTimeout(blurTimer)
   setEstimatedDropdownPosition()
   isOpen.value = true
   nextTick(() => requestAnimationFrame(updateDropdownPosition))
@@ -142,7 +144,7 @@ const updateDropdownPosition = () => {
 }
 
 const onBlur = (event) => {
-  setTimeout(() => {
+  blurTimer = setTimeout(() => {
     isOpen.value = false
     highlightedIndex.value = -1
   }, 200)
@@ -199,6 +201,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  clearTimeout(blurTimer)
   window.removeEventListener('resize', updateDropdownPosition)
   window.removeEventListener('scroll', updateDropdownPosition, true)
 })

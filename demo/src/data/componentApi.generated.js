@@ -137,6 +137,160 @@ export const generatedComponentApi = {
     ],
     "exposed": []
   },
+  "FluentAnimatedVisualPlayer": {
+    "props": [
+      {
+        "name": "frames",
+        "types": [
+          "Array"
+        ],
+        "required": false,
+        "default": "() => []",
+        "values": []
+      },
+      {
+        "name": "duration",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "1000",
+        "defaultValue": 1000,
+        "values": []
+      },
+      {
+        "name": "autoPlay",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "loop",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "playbackRate",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "1",
+        "defaultValue": 1,
+        "values": []
+      },
+      {
+        "name": "alt",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "progress",
+      "playingChange",
+      "ended"
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": [
+          "progress",
+          "isPlaying",
+          "frameIndex"
+        ]
+      }
+    ],
+    "exposed": [
+      "play",
+      "pause",
+      "resume",
+      "stop",
+      "setProgress",
+      "progress",
+      "isPlaying"
+    ]
+  },
+  "FluentAnnotatedScrollBar": {
+    "props": [
+      {
+        "name": "target",
+        "types": [
+          "String",
+          "Object"
+        ],
+        "required": false,
+        "default": "null",
+        "defaultValue": null,
+        "values": []
+      },
+      {
+        "name": "labels",
+        "types": [
+          "Array"
+        ],
+        "required": true,
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "smallChange",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "40",
+        "defaultValue": 40,
+        "values": []
+      }
+    ],
+    "events": [
+      "scroll",
+      "label-click"
+    ],
+    "slots": [
+      {
+        "name": "detail",
+        "props": [
+          "offset",
+          "label"
+        ]
+      }
+    ],
+    "exposed": []
+  },
   "FluentAppBarButton": {
     "props": [
       {
@@ -448,6 +602,71 @@ export const generatedComponentApi = {
     ],
     "events": [],
     "slots": [],
+    "exposed": []
+  },
+  "FluentBorder": {
+    "props": [
+      {
+        "name": "background",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'transparent'",
+        "defaultValue": "transparent",
+        "values": []
+      },
+      {
+        "name": "borderBrush",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'var(--border-strong)'",
+        "defaultValue": "var(--border-strong)",
+        "values": []
+      },
+      {
+        "name": "borderThickness",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "1",
+        "defaultValue": 1,
+        "values": []
+      },
+      {
+        "name": "cornerRadius",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "padding",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": []
+      }
+    ],
     "exposed": []
   },
   "FluentBreadcrumbBar": {
@@ -798,6 +1017,101 @@ export const generatedComponentApi = {
     ],
     "exposed": []
   },
+  "FluentCaptureElement": {
+    "props": [
+      {
+        "name": "source",
+        "types": [
+          "Object"
+        ],
+        "required": false,
+        "default": "null",
+        "defaultValue": null,
+        "values": []
+      },
+      {
+        "name": "constraints",
+        "types": [
+          "Object"
+        ],
+        "required": false,
+        "default": "() => ({ video: true, audio: false })",
+        "values": []
+      },
+      {
+        "name": "mirror",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "stretch",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'uniform'",
+        "defaultValue": "uniform",
+        "values": [
+          "uniform",
+          "uniformToFill",
+          "fill",
+          "none"
+        ]
+      },
+      {
+        "name": "muted",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "true",
+        "defaultValue": true,
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "locale",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "started",
+      "stopped",
+      "error",
+      "captured"
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": []
+      }
+    ],
+    "exposed": [
+      "start",
+      "stop",
+      "capture"
+    ]
+  },
   "FluentCard": {
     "props": [
       {
@@ -836,6 +1150,82 @@ export const generatedComponentApi = {
     "slots": [
       {
         "name": "default",
+        "props": []
+      }
+    ],
+    "exposed": []
+  },
+  "FluentChart": {
+    "props": [
+      {
+        "name": "items",
+        "types": [
+          "Array"
+        ],
+        "required": true,
+        "values": []
+      },
+      {
+        "name": "type",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'line'",
+        "defaultValue": "line",
+        "values": [
+          "line",
+          "area",
+          "bar"
+        ]
+      },
+      {
+        "name": "modelValue",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "-1",
+        "values": []
+      },
+      {
+        "name": "height",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "220",
+        "defaultValue": 220,
+        "values": []
+      },
+      {
+        "name": "color",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'var(--accent)'",
+        "defaultValue": "var(--accent)",
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "change"
+    ],
+    "slots": [
+      {
+        "name": "empty",
         "props": []
       }
     ],
@@ -1157,7 +1547,9 @@ export const generatedComponentApi = {
       }
     ],
     "events": [
-      "command-click"
+      "command-click",
+      "update:primaryCommands",
+      "update:secondaryCommands"
     ],
     "slots": [],
     "exposed": []
@@ -1191,10 +1583,55 @@ export const generatedComponentApi = {
     "slots": [
       {
         "name": "trigger",
-        "props": []
+        "props": [
+          "expanded",
+          "controls"
+        ]
       }
     ],
     "exposed": []
+  },
+  "FluentConnectedAnimation": {
+    "props": [
+      {
+        "name": "transitionKey",
+        "types": [
+          "String",
+          "Number",
+          "Boolean"
+        ],
+        "required": true,
+        "values": []
+      },
+      {
+        "name": "duration",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "300",
+        "defaultValue": 300,
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "values": []
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": []
+      }
+    ],
+    "exposed": [
+      "cancel"
+    ]
   },
   "FluentContentDialog": {
     "props": [
@@ -1312,6 +1749,51 @@ export const generatedComponentApi = {
       },
       {
         "name": "footer",
+        "props": []
+      }
+    ],
+    "exposed": []
+  },
+  "FluentContextMenu": {
+    "props": [
+      {
+        "name": "modelValue",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "undefined",
+        "values": []
+      },
+      {
+        "name": "items",
+        "types": [
+          "Array"
+        ],
+        "required": true,
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "update:items",
+      "select",
+      "open",
+      "close"
+    ],
+    "slots": [
+      {
+        "name": "default",
         "props": []
       }
     ],
@@ -1943,6 +2425,79 @@ export const generatedComponentApi = {
       }
     ],
     "exposed": []
+  },
+  "FluentFilePicker": {
+    "props": [
+      {
+        "name": "modelValue",
+        "types": [
+          "Array"
+        ],
+        "required": false,
+        "default": "() => []",
+        "values": []
+      },
+      {
+        "name": "multiple",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "directory",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "accept",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "change",
+      "cancel"
+    ],
+    "slots": [],
+    "exposed": [
+      "open",
+      "clear"
+    ]
   },
   "FluentFloatButton": {
     "props": [
@@ -2659,6 +3214,193 @@ export const generatedComponentApi = {
     ],
     "exposed": []
   },
+  "FluentInkCanvas": {
+    "props": [
+      {
+        "name": "modelValue",
+        "types": [
+          "Array"
+        ],
+        "required": false,
+        "default": "() => []",
+        "values": []
+      },
+      {
+        "name": "tool",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'pen'",
+        "defaultValue": "pen",
+        "values": [
+          "pen",
+          "highlighter",
+          "eraser"
+        ]
+      },
+      {
+        "name": "color",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'#0067c0'",
+        "defaultValue": "#0067c0",
+        "values": []
+      },
+      {
+        "name": "size",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "4",
+        "defaultValue": 4,
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "locale",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "change",
+      "history-change"
+    ],
+    "slots": [],
+    "exposed": [
+      "undo",
+      "redo",
+      "clear",
+      "toDataURL"
+    ]
+  },
+  "FluentInkToolbar": {
+    "props": [
+      {
+        "name": "tool",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'pen'",
+        "defaultValue": "pen",
+        "values": [
+          "pen",
+          "highlighter",
+          "eraser"
+        ]
+      },
+      {
+        "name": "color",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'#0067c0'",
+        "defaultValue": "#0067c0",
+        "values": []
+      },
+      {
+        "name": "size",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "4",
+        "defaultValue": 4,
+        "values": []
+      },
+      {
+        "name": "canUndo",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "canRedo",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "canClear",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "locale",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:tool",
+      "update:color",
+      "update:size",
+      "undo",
+      "redo",
+      "clear"
+    ],
+    "slots": [],
+    "exposed": []
+  },
   "FluentInput": {
     "props": [
       {
@@ -2781,6 +3523,63 @@ export const generatedComponentApi = {
       "focus"
     ]
   },
+  "FluentItemContainer": {
+    "props": [
+      {
+        "name": "modelValue",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "selectable",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "true",
+        "defaultValue": true,
+        "values": []
+      },
+      {
+        "name": "showCheck",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "invoke"
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": [
+          "selected"
+        ]
+      }
+    ],
+    "exposed": []
+  },
   "FluentItemsRepeater": {
     "props": [
       {
@@ -2895,6 +3694,42 @@ export const generatedComponentApi = {
         "props": [
           "item",
           "index"
+        ]
+      }
+    ],
+    "exposed": []
+  },
+  "FluentLayoutPanel": {
+    "props": [
+      {
+        "name": "layout",
+        "types": [
+          "Object",
+          "Function"
+        ],
+        "required": false,
+        "default": "() => ({})",
+        "values": []
+      },
+      {
+        "name": "padding",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": [
+          "width",
+          "height"
         ]
       }
     ],
@@ -3221,6 +4056,130 @@ export const generatedComponentApi = {
       }
     ],
     "exposed": []
+  },
+  "FluentMapControl": {
+    "props": [
+      {
+        "name": "center",
+        "types": [
+          "Array"
+        ],
+        "required": false,
+        "default": "() => [0, 0]",
+        "values": []
+      },
+      {
+        "name": "zoom",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "2",
+        "defaultValue": 2,
+        "values": []
+      },
+      {
+        "name": "minZoom",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "maxZoom",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "20",
+        "defaultValue": 20,
+        "values": []
+      },
+      {
+        "name": "geoJson",
+        "types": [
+          "Object"
+        ],
+        "required": false,
+        "default": "null",
+        "defaultValue": null,
+        "values": []
+      },
+      {
+        "name": "markers",
+        "types": [
+          "Array"
+        ],
+        "required": false,
+        "default": "() => []",
+        "values": []
+      },
+      {
+        "name": "route",
+        "types": [
+          "Array"
+        ],
+        "required": false,
+        "default": "() => []",
+        "values": []
+      },
+      {
+        "name": "height",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "320",
+        "defaultValue": 320,
+        "values": []
+      },
+      {
+        "name": "showControls",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "true",
+        "defaultValue": true,
+        "values": []
+      },
+      {
+        "name": "interactive",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "true",
+        "defaultValue": true,
+        "values": []
+      },
+      {
+        "name": "ariaLabel",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:center",
+      "update:zoom",
+      "marker-click",
+      "map-click"
+    ],
+    "slots": [],
+    "exposed": [
+      "setView",
+      "zoomIn",
+      "zoomOut"
+    ]
   },
   "FluentMaterialBackdrop": {
     "props": [
@@ -3709,10 +4668,21 @@ export const generatedComponentApi = {
         "default": "'bottom-start'",
         "defaultValue": "bottom-start",
         "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
       }
     ],
     "events": [
       "update:modelValue",
+      "update:items",
       "select",
       "open",
       "close"
@@ -3720,7 +4690,10 @@ export const generatedComponentApi = {
     "slots": [
       {
         "name": "trigger",
-        "props": []
+        "props": [
+          "expanded",
+          "controls"
+        ]
       }
     ],
     "exposed": []
@@ -4013,6 +4986,123 @@ export const generatedComponentApi = {
         "props": []
       }
     ],
+    "exposed": []
+  },
+  "FluentPageTransition": {
+    "props": [
+      {
+        "name": "effect",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'entrance'",
+        "defaultValue": "entrance",
+        "values": [
+          "entrance",
+          "drill-in",
+          "slide",
+          "fade",
+          "none"
+        ]
+      },
+      {
+        "name": "reverse",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "values": []
+      },
+      {
+        "name": "appear",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "values": []
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": []
+      }
+    ],
+    "exposed": []
+  },
+  "FluentPagerControl": {
+    "props": [
+      {
+        "name": "modelValue",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "totalPages",
+        "types": [
+          "Number"
+        ],
+        "required": true,
+        "values": []
+      },
+      {
+        "name": "displayMode",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'auto'",
+        "defaultValue": "auto",
+        "values": [
+          "auto",
+          "buttons",
+          "combo-box",
+          "number-box"
+        ]
+      },
+      {
+        "name": "showFirstLast",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "change"
+    ],
+    "slots": [],
     "exposed": []
   },
   "FluentPasswordBox": {
@@ -4764,6 +5854,95 @@ export const generatedComponentApi = {
     "slots": [],
     "exposed": []
   },
+  "FluentRangeSlider": {
+    "props": [
+      {
+        "name": "modelValue",
+        "types": [
+          "Array"
+        ],
+        "required": false,
+        "default": "() => []",
+        "values": []
+      },
+      {
+        "name": "min",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "max",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "100",
+        "defaultValue": 100,
+        "values": []
+      },
+      {
+        "name": "step",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "1",
+        "defaultValue": 1,
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "showValue",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "true",
+        "defaultValue": true,
+        "values": []
+      },
+      {
+        "name": "locale",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "change"
+    ],
+    "slots": [],
+    "exposed": []
+  },
   "FluentRating": {
     "props": [
       {
@@ -5228,6 +6407,108 @@ export const generatedComponentApi = {
     "slots": [],
     "exposed": []
   },
+  "FluentScrollView": {
+    "props": [
+      {
+        "name": "horizontalScrollMode",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'auto'",
+        "defaultValue": "auto",
+        "values": [
+          "auto",
+          "enabled",
+          "disabled"
+        ]
+      },
+      {
+        "name": "verticalScrollMode",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'auto'",
+        "defaultValue": "auto",
+        "values": [
+          "auto",
+          "enabled",
+          "disabled"
+        ]
+      },
+      {
+        "name": "zoomMode",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'disabled'",
+        "defaultValue": "disabled",
+        "values": [
+          "enabled",
+          "disabled"
+        ]
+      },
+      {
+        "name": "zoomFactor",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "1",
+        "defaultValue": 1,
+        "values": []
+      },
+      {
+        "name": "minZoomFactor",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0.25",
+        "defaultValue": 0.25,
+        "values": []
+      },
+      {
+        "name": "maxZoomFactor",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "4",
+        "defaultValue": 4,
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:zoomFactor",
+      "view-changed"
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": []
+      }
+    ],
+    "exposed": [
+      "viewport",
+      "scrollTo",
+      "scrollBy",
+      "zoomTo",
+      "zoomBy"
+    ]
+  },
   "FluentScrollViewer": {
     "props": [
       {
@@ -5251,6 +6532,208 @@ export const generatedComponentApi = {
       }
     ],
     "exposed": []
+  },
+  "FluentSearchBox": {
+    "props": [
+      {
+        "name": "modelValue",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "placeholder",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "locale",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "ariaLabel",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "searchIcon",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'search-20-regular'",
+        "defaultValue": "search-20-regular",
+        "values": []
+      },
+      {
+        "name": "submitIcon",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'arrow-right-20-regular'",
+        "defaultValue": "arrow-right-20-regular",
+        "values": []
+      },
+      {
+        "name": "submitLabel",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "noResultsText",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "description",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "error",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "readonly",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "loading",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "clearable",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "true",
+        "defaultValue": true,
+        "values": []
+      },
+      {
+        "name": "showSubmit",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "showEmpty",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "input",
+      "submit",
+      "clear",
+      "focus",
+      "blur"
+    ],
+    "slots": [
+      {
+        "name": "leading",
+        "props": []
+      },
+      {
+        "name": "trailing",
+        "props": []
+      },
+      {
+        "name": "empty",
+        "props": []
+      }
+    ],
+    "exposed": [
+      "focus",
+      "blur",
+      "submit",
+      "clear"
+    ]
   },
   "FluentSegmented": {
     "props": [
@@ -5385,13 +6868,15 @@ export const generatedComponentApi = {
         "types": [
           "Array"
         ],
-        "required": true,
+        "required": false,
+        "default": "() => []",
         "values": []
       },
       {
         "name": "modelValue",
         "types": [
-          "Number"
+          "Number",
+          "String"
         ],
         "required": false,
         "default": "0",
@@ -5413,7 +6898,12 @@ export const generatedComponentApi = {
       "update:modelValue",
       "change"
     ],
-    "slots": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": []
+      }
+    ],
     "exposed": []
   },
   "FluentSelectorBarItem": {
@@ -5574,6 +7064,210 @@ export const generatedComponentApi = {
         "props": []
       }
     ],
+    "exposed": []
+  },
+  "FluentShape": {
+    "props": [
+      {
+        "name": "type",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'rectangle'",
+        "defaultValue": "rectangle",
+        "values": [
+          "rectangle",
+          "ellipse",
+          "line",
+          "polygon",
+          "polyline",
+          "path"
+        ]
+      },
+      {
+        "name": "width",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "100",
+        "defaultValue": 100,
+        "values": []
+      },
+      {
+        "name": "height",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "100",
+        "defaultValue": 100,
+        "values": []
+      },
+      {
+        "name": "viewBox",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'0 0 100 100'",
+        "defaultValue": "0 0 100 100",
+        "values": []
+      },
+      {
+        "name": "stretch",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'uniform'",
+        "defaultValue": "uniform",
+        "values": [
+          "fill",
+          "uniform",
+          "uniformToFill"
+        ]
+      },
+      {
+        "name": "fill",
+        "types": [
+          "String",
+          "Object"
+        ],
+        "required": false,
+        "default": "'none'",
+        "defaultValue": "none",
+        "values": []
+      },
+      {
+        "name": "stroke",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'currentColor'",
+        "defaultValue": "currentColor",
+        "values": []
+      },
+      {
+        "name": "strokeThickness",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "2",
+        "defaultValue": 2,
+        "values": []
+      },
+      {
+        "name": "dashArray",
+        "types": [
+          "Array"
+        ],
+        "required": false,
+        "default": "() => []",
+        "values": []
+      },
+      {
+        "name": "lineCap",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'round'",
+        "defaultValue": "round",
+        "values": [
+          "butt",
+          "round",
+          "square"
+        ]
+      },
+      {
+        "name": "radius",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "x1",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "y1",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "50",
+        "defaultValue": 50,
+        "values": []
+      },
+      {
+        "name": "x2",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "100",
+        "defaultValue": 100,
+        "values": []
+      },
+      {
+        "name": "y2",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "50",
+        "defaultValue": 50,
+        "values": []
+      },
+      {
+        "name": "points",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "data",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [],
+    "slots": [],
     "exposed": []
   },
   "FluentSkeleton": {
@@ -6131,8 +7825,112 @@ export const generatedComponentApi = {
       {
         "name": "default",
         "props": [
-          "active-index"
+          "activeIndex"
         ]
+      }
+    ],
+    "exposed": []
+  },
+  "FluentTableView": {
+    "props": [
+      {
+        "name": "items",
+        "types": [
+          "Array"
+        ],
+        "required": true,
+        "values": []
+      },
+      {
+        "name": "columns",
+        "types": [
+          "Array"
+        ],
+        "required": true,
+        "values": []
+      },
+      {
+        "name": "itemKey",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'id'",
+        "defaultValue": "id",
+        "values": []
+      },
+      {
+        "name": "modelValue",
+        "types": [
+          "String",
+          "Number"
+        ],
+        "required": false,
+        "default": "null",
+        "defaultValue": null,
+        "values": []
+      },
+      {
+        "name": "height",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "320",
+        "defaultValue": 320,
+        "values": []
+      },
+      {
+        "name": "rowHeight",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "40",
+        "defaultValue": 40,
+        "values": []
+      },
+      {
+        "name": "filterable",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "update:items",
+      "cell-edit",
+      "sort",
+      "column-resize"
+    ],
+    "slots": [
+      {
+        "name": "dynamic: 'cell-' + col.key",
+        "props": [
+          "row",
+          "value",
+          "index"
+        ]
+      },
+      {
+        "name": "empty",
+        "props": []
       }
     ],
     "exposed": []
@@ -6176,6 +7974,77 @@ export const generatedComponentApi = {
         "props": []
       }
     ],
+    "exposed": []
+  },
+  "FluentTagInput": {
+    "props": [
+      {
+        "name": "modelValue",
+        "types": [
+          "Array"
+        ],
+        "required": false,
+        "default": "() => []",
+        "values": []
+      },
+      {
+        "name": "maxTags",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "disabled",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "placeholder",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "locale",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [
+      "update:modelValue",
+      "change",
+      "add",
+      "remove"
+    ],
+    "slots": [],
     "exposed": []
   },
   "FluentTeachingTip": {
@@ -6585,6 +8454,52 @@ export const generatedComponentApi = {
       "theme-change",
       "material-change"
     ],
+    "slots": [
+      {
+        "name": "default",
+        "props": []
+      }
+    ],
+    "exposed": []
+  },
+  "FluentThemeWrapper": {
+    "props": [
+      {
+        "name": "theme",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'system'",
+        "defaultValue": "system",
+        "values": [
+          "light",
+          "dark",
+          "system"
+        ]
+      },
+      {
+        "name": "accentColor",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "fontFamily",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      }
+    ],
+    "events": [],
     "slots": [
       {
         "name": "default",
@@ -7087,6 +9002,123 @@ export const generatedComponentApi = {
     "slots": [],
     "exposed": []
   },
+  "FluentTwoPaneView": {
+    "props": [
+      {
+        "name": "minWideModeWidth",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "641",
+        "defaultValue": 641,
+        "values": []
+      },
+      {
+        "name": "minTallModeHeight",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "641",
+        "defaultValue": 641,
+        "values": []
+      },
+      {
+        "name": "panePriority",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'pane1'",
+        "defaultValue": "pane1",
+        "values": [
+          "pane1",
+          "pane2"
+        ]
+      },
+      {
+        "name": "wideModeConfiguration",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'left-right'",
+        "defaultValue": "left-right",
+        "values": [
+          "left-right",
+          "right-left",
+          "single-pane"
+        ]
+      },
+      {
+        "name": "tallModeConfiguration",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'top-bottom'",
+        "defaultValue": "top-bottom",
+        "values": [
+          "top-bottom",
+          "bottom-top",
+          "single-pane"
+        ]
+      },
+      {
+        "name": "pane1Length",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "'auto'",
+        "defaultValue": "auto",
+        "values": []
+      },
+      {
+        "name": "pane2Length",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "'*'",
+        "defaultValue": "*",
+        "values": []
+      },
+      {
+        "name": "spacing",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      }
+    ],
+    "events": [
+      "mode-changed"
+    ],
+    "slots": [
+      {
+        "name": "pane1",
+        "props": [
+          "mode"
+        ]
+      },
+      {
+        "name": "pane2",
+        "props": [
+          "mode"
+        ]
+      }
+    ],
+    "exposed": [
+      "mode"
+    ]
+  },
   "FluentVariableSizedWrapGrid": {
     "props": [
       {
@@ -7117,7 +9149,10 @@ export const generatedComponentApi = {
         "required": false,
         "default": "'horizontal'",
         "defaultValue": "horizontal",
-        "values": []
+        "values": [
+          "horizontal",
+          "vertical"
+        ]
       },
       {
         "name": "horizontalChildrenAlignment",
@@ -7149,6 +9184,26 @@ export const generatedComponentApi = {
         "default": "0",
         "defaultValue": 0,
         "values": []
+      },
+      {
+        "name": "maximumRowsOrColumns",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "spacing",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "8",
+        "defaultValue": 8,
+        "values": []
       }
     ],
     "events": [],
@@ -7170,7 +9225,13 @@ export const generatedComponentApi = {
         "required": false,
         "default": "'uniform'",
         "defaultValue": "uniform",
-        "values": []
+        "values": [
+          "none",
+          "fill",
+          "uniform",
+          "uniformToFill",
+          "uniform-to-fill"
+        ]
       },
       {
         "name": "width",
@@ -7203,6 +9264,99 @@ export const generatedComponentApi = {
       }
     ],
     "exposed": []
+  },
+  "FluentVirtualList": {
+    "props": [
+      {
+        "name": "items",
+        "types": [
+          "Array"
+        ],
+        "required": true,
+        "values": []
+      },
+      {
+        "name": "itemHeight",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "40",
+        "defaultValue": 40,
+        "values": []
+      },
+      {
+        "name": "height",
+        "types": [
+          "String",
+          "Number"
+        ],
+        "required": false,
+        "default": "320",
+        "defaultValue": 320,
+        "values": []
+      },
+      {
+        "name": "itemKey",
+        "types": [
+          "String",
+          "Function"
+        ],
+        "required": false,
+        "default": "'id'",
+        "defaultValue": "id",
+        "values": []
+      },
+      {
+        "name": "overscan",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "4",
+        "defaultValue": 4,
+        "values": []
+      },
+      {
+        "name": "label",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "''",
+        "defaultValue": "",
+        "values": []
+      },
+      {
+        "name": "rowGroup",
+        "types": [
+          "Boolean"
+        ],
+        "required": false,
+        "default": "false",
+        "defaultValue": false,
+        "values": []
+      }
+    ],
+    "events": [
+      "range-change"
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "props": [
+          "item",
+          "index"
+        ]
+      },
+      {
+        "name": "empty",
+        "props": []
+      }
+    ],
+    "exposed": [
+      "scrollToIndex"
+    ]
   },
   "FluentWatermark": {
     "props": [
@@ -7261,6 +9415,75 @@ export const generatedComponentApi = {
         ],
         "required": false,
         "default": "() => [0, 0]",
+        "values": []
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "default",
+        "props": []
+      }
+    ],
+    "exposed": []
+  },
+  "FluentWrapPanel": {
+    "props": [
+      {
+        "name": "orientation",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'horizontal'",
+        "defaultValue": "horizontal",
+        "values": [
+          "horizontal",
+          "vertical"
+        ]
+      },
+      {
+        "name": "itemSpacing",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "lineSpacing",
+        "types": [
+          "Number"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
+        "values": []
+      },
+      {
+        "name": "stretchChild",
+        "types": [
+          "String"
+        ],
+        "required": false,
+        "default": "'none'",
+        "defaultValue": "none",
+        "values": [
+          "none",
+          "last"
+        ]
+      },
+      {
+        "name": "padding",
+        "types": [
+          "Number",
+          "String"
+        ],
+        "required": false,
+        "default": "0",
+        "defaultValue": 0,
         "values": []
       }
     ],
