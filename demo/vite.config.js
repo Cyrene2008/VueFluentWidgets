@@ -2,8 +2,11 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 
+// Pages supplies a subpath without the slash needed by BASE_URL + 'images/…'.
+const base = process.env.VITE_BASE_PATH || '/'
+
 export default defineConfig({
-  base: process.env.VITE_BASE_PATH || '/',
+  base: base.endsWith('/') ? base : base + '/',
   plugins: [vue()],
   resolve: {
     alias: [
