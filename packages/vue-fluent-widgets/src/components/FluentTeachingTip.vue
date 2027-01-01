@@ -32,6 +32,7 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { useOverlay } from '../utils/useOverlay.js'
 import FluentIcon from './FluentIcon.vue'
 
 const props = defineProps({
@@ -97,11 +98,7 @@ const close = () => {
   emit('close')
 }
 
-const onKeyDown = (event) => {
-  if (event.key === 'Escape' && props.closeOnEscape && isOpen.value) {
-    close()
-  }
-}
+useOverlay(isOpen, props, close)
 
 const onPointerDown = event => {
   if (!isOpen.value || !props.closeOnOverlay) return
@@ -118,16 +115,14 @@ watch(isOpen, (value) => {
 
 watch(() => [props.target, props.placement], () => updatePosition())
 
-// 添加键盘事件监听
 onMounted(() => {
-  document.addEventListener('keydown', onKeyDown)
+  if (isOpen.value) updatePosition()
   document.addEventListener('pointerdown', onPointerDown)
   window.addEventListener('resize', updatePosition)
   window.addEventListener('scroll', updatePosition, true)
 })
 
 onUnmounted(() => {
-  document.removeEventListener('keydown', onKeyDown)
   document.removeEventListener('pointerdown', onPointerDown)
   window.removeEventListener('resize', updatePosition)
   window.removeEventListener('scroll', updatePosition, true)

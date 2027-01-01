@@ -28,6 +28,7 @@
 
 <script setup>
 import { watch } from 'vue'
+import { useOverlay } from '../utils/useOverlay.js'
 import FluentIcon from './FluentIcon.vue'
 
 const props = defineProps({
@@ -47,21 +48,9 @@ const close = () => {
   emit('close')
 }
 
-const onKeyDown = (event) => {
-  if (event.key === 'Escape' && props.closeOnEscape && props.modelValue) {
-    close()
-  }
-}
-
-watch(() => props.modelValue, (value) => {
-  if (value) {
-    document.addEventListener('keydown', onKeyDown)
-    document.body.style.overflow = 'hidden'
-    emit('open')
-  } else {
-    document.removeEventListener('keydown', onKeyDown)
-    document.body.style.overflow = ''
-  }
+useOverlay(() => props.modelValue, props, close, { lockScroll: true })
+watch(() => props.modelValue, open => {
+  if (open) emit('open')
 })
 </script>
 
@@ -69,6 +58,7 @@ watch(() => props.modelValue, (value) => {
 .fluent-drawer-overlay {
   position: fixed;
   inset: 0;
+  overflow: hidden;
   background: rgba(0, 0, 0, 0.3);
   z-index: 1000;
   display: flex;
@@ -89,16 +79,19 @@ watch(() => props.modelValue, (value) => {
 }
 
 .placement-left {
+  --drawer-offset: translateX(-100%);
   margin-right: auto;
   height: 100%;
 }
 
 .placement-top {
+  --drawer-offset: translateY(-100%);
   margin-bottom: auto;
   width: 100%;
 }
 
 .placement-bottom {
+  --drawer-offset: translateY(100%);
   margin-top: auto;
   width: 100%;
 }
@@ -178,37 +171,29 @@ watch(() => props.modelValue, (value) => {
   border-top: 1px solid var(--border-strong);
 }
 
-/* Transitions */
-.drawer-enter-active {
-  transition: all 0.3s ease;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-enter-active {
+    transition: opacity var(--duration-normal) var(--ease-standard);
+  }
 
-.drawer-leave-active {
-  transition: all 0.2s ease;
-}
+  .drawer-leave-active {
+    transition: opacity var(--duration-fast) ease-in;
+  }
 
-.drawer-enter-from,
-.drawer-leave-to {
-  opacity: 0;
-}
+  .drawer-enter-active > .fluent-drawer,
+  .drawer-leave-active > .fluent-drawer {
+    transition: inherit;
+    transition-property: transform;
+  }
 
-.drawer-enter-from .fluent-drawer,
-.drawer-leave-to .fluent-drawer {
-  transform: translateX(100%);
-}
+  .drawer-enter-from,
+  .drawer-leave-to {
+    opacity: 0;
+  }
 
-.placement-left .drawer-enter-from .fluent-drawer,
-.placement-left .drawer-leave-to .fluent-drawer {
-  transform: translateX(-100%);
-}
-
-.placement-top .drawer-enter-from .fluent-drawer,
-.placement-top .drawer-leave-to .fluent-drawer {
-  transform: translateY(-100%);
-}
-
-.placement-bottom .drawer-enter-from .fluent-drawer,
-.placement-bottom .drawer-leave-to .fluent-drawer {
-  transform: translateY(100%);
+  .drawer-enter-from > .fluent-drawer,
+  .drawer-leave-to > .fluent-drawer {
+    transform: var(--drawer-offset, translateX(100%));
+  }
 }
 </style>

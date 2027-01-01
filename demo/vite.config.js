@@ -1,14 +1,13 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
-import { resolve } from 'path'
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [vue()],
   resolve: {
     alias: [
-      { find: '@', replacement: resolve(__dirname, 'src') },
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
       {
         find: /^vue-fluent-widgets$/,
         replacement: fileURLToPath(

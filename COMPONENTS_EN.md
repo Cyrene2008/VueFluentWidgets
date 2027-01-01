@@ -14,10 +14,12 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
   - [FluentAutoSuggestBox](#fluentautosuggestbox)
   - [FluentButton](#fluentbutton)
   - [FluentCalendarDatePicker](#fluentcalendardatepicker)
+  - [FluentCalendarView](#fluentcalendarview)
   - [FluentCheckBox](#fluentcheckbox)
   - [FluentColorPicker](#fluentcolorpicker)
   - [FluentComboBox](#fluentcombobox)
   - [FluentDatePicker](#fluentdatepicker)
+  - [FluentTimePicker](#fluenttimepicker)
   - [FluentDropDownButton](#fluentdropdownbutton)
   - [FluentHyperlinkButton](#fluenthyperlinkbutton)
   - [FluentInput](#fluentinput)
@@ -25,6 +27,7 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
   - [FluentNumberBox](#fluentnumberbox)
   - [FluentPasswordBox](#fluentpasswordbox)
   - [FluentRadioButton](#fluentradiobutton)
+  - [FluentRadioButtons](#fluentradiobuttons)
   - [FluentRepeatButton](#fluentrepeatbutton)
   - [FluentRichEditBox](#fluentricheditbox)
   - [FluentSegmented](#fluentsegmented)
@@ -34,6 +37,7 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
   - [FluentTextBox](#fluenttextbox)
   - [FluentToggleButton](#fluenttogglebutton)
   - [FluentToggleSwitch](#fluenttoggleswitch)
+  - [FluentToggleSplitButton](#fluenttogglesplitbutton)
   - [FluentRating](#fluentrating)
 - **Layout & Content**
   - [FluentCard](#fluentcard)
@@ -47,6 +51,7 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
   - [FluentSettingsCard](#fluentsettingscard)
   - [FluentSpace](#fluentspace)
   - [FluentStackPanel](#fluentstackpanel)
+  - [FluentTextBlock](#fluenttextblock)
   - [FluentTabs](#fluenttabs)
   - [FluentPivot](#fluentpivot)
   - [FluentPivotItem](#fluentpivotitem)
@@ -65,6 +70,8 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
   - [FluentToast](#fluenttoast)
   - [FluentTooltip](#fluenttooltip)
   - [FluentFlyout](#fluentflyout)
+  - [FluentMenuFlyout](#fluentmenuflyout)
+  - [FluentCommandBarFlyout](#fluentcommandbarflyout)
 - **Navigation**
   - [FluentBreadcrumbBar](#fluentbreadcrumbbar)
   - [FluentCommandBar](#fluentcommandbar)
@@ -95,7 +102,10 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
   - [FluentIcon](#fluenticon)
   - [FluentImage](#fluentimage)
   - [FluentImageViewer](#fluentimageviewer)
+  - [FluentAcrylic](#fluentacrylic)
+  - [FluentMica](#fluentmica)
   - [FluentLiquidGlass](#fluentliquidglass)
+  - [FluentMaterialBackdrop](#fluentmaterialbackdrop)
   - [FluentMediaPlayer](#fluentmediaplayer)
   - [FluentMediaPlayerElement](#fluentmediaplayerelement)
   - [FluentParallaxView](#fluentparallaxview)
@@ -116,7 +126,6 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
   - [FluentTheme](#fluenttheme)
 - **Other**
   - [FluentControlExample](#fluentcontrolexample)
-  - [FluentGrid](#fluentgrid)
   - [FluentAppBarButton](#fluentappbarbutton)
   - [FluentAppBarSeparator](#fluentappbarseparator)
   - [FluentAppBarToggleButton](#fluentappbartogglebutton)
@@ -168,8 +177,8 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 
 | Prop | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `variant` | String |  | `'primary'` | 可选值: `primary`, `secondary`, `subtle`, `danger` |
-| `size` | String |  | `'md'` | 可选值: `sm`, `md`, `lg` |
+| `variant` | String |  | `'primary'` | Options: `primary`, `secondary`, `subtle`, `danger` |
+| `size` | String |  | `'md'` | Options: `sm`, `md`, `lg` |
 | `icon-only` | Boolean |  | `false` |  |
 | `disabled` | Boolean |  | `false` |  |
 
@@ -193,30 +202,65 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 
 ### FluentCalendarDatePicker
 
+Selecting a day in the popup commits the date. Select the same day again to clear the value to `''`. Click the heading or press Ctrl + ↑ to browse months, then years. Press Ctrl + ↓ to zoom back in.
+
 #### Props
 
 | Prop | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `model-value` | String |  | `''` |  |
-| `label` | String |  | `''` |  |
-| `placeholder` | String |  | `'选择日期'` |  |
-| `disabled` | Boolean |  | `false` |  |
-| `min` | String |  | `''` |  |
-| `max` | String |  | `''` |  |
-| `error` | String |  | `''` |  |
-| `description` | String |  | `''` |  |
+| `model-value` | String |  | `''` | Date format: `YYYY-MM-DD` |
+| `label` | String |  | `''` | Field label |
+| `placeholder` | String |  | — | Prompt when no date is selected |
+| `disabled` | Boolean |  | `false` | Disable the control |
+| `min` | String |  | `''` | First selectable date, inclusive |
+| `max` | String |  | `''` | Last selectable date, inclusive |
+| `error` | String |  | `''` | Validation error |
+| `description` | String |  | `''` | Supporting text below the field |
+| `locale` | String |  | `''` | Defaults to the locale from `FluentTheme` |
+| `first-day-of-week` | Number |  | `0` | 0 for Sunday through 6 for Saturday |
+| `is-today-highlighted` | Boolean |  | `true` | Highlight today on the calendar |
 
 #### Events
 
 | Event | Description |
 |---|---|
-| `@update:model-value` | |
-| `@change` | |
+| `@update:model-value` | Update the model on selection or clearing |
+| `@change` | The selected date, or `''` when cleared |
 
 #### Example
 
 ```vue
-<FluentCalendarDatePicker model-value="2026-08-06" label="日期" />
+<FluentCalendarDatePicker v-model="date" :first-day-of-week="1" />
+```
+
+### FluentCalendarView
+
+An inline calendar. Bind a date string in single mode and select the same day again to clear the value to `''`. Multiple and range modes use an array of strings. A range starts with one date and becomes two chronologically ordered endpoints on the next selection.
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `model-value` | String \| Array |  | `''` | A `YYYY-MM-DD` string for single selection, or an array of date strings for multiple dates or a range. |
+| `selection-mode` | String |  | `'single'` | In `none` mode, you can browse pages without changing the bound value. Options: `none`, `single`, `multiple`, `range` |
+| `disabled` | Boolean |  | `false` | Disable the control |
+| `min` | String |  | `''` | First selectable date, inclusive |
+| `max` | String |  | `''` | Last selectable date, inclusive |
+| `locale` | String |  | `''` | Defaults to the locale from `FluentTheme` |
+| `first-day-of-week` | Number |  | `0` | 0 for Sunday through 6 for Saturday |
+| `is-today-highlighted` | Boolean |  | `true` | Highlight today on the calendar |
+
+#### Events
+
+| Event | Description |
+|---|---|
+| `@update:model-value` | Update the selection unless the mode is `none` |
+| `@change` | The new date string or array, including the first endpoint of a pending range |
+
+#### Example
+
+```vue
+<FluentCalendarView v-model="range" selection-mode="range" :first-day-of-week="1" />
 ```
 
 ### FluentCheckBox
@@ -300,24 +344,67 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 
 ### FluentDatePicker
 
+Use Left and Right to switch wheels and Up and Down to adjust the date. Press Enter or select the check mark to commit, or Esc to cancel. The model retains a full date even when a column is hidden.
+
 #### Props
 
 | Prop | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `model-value` | String |  | `''` |  |
-| `label` | String |  | `''` |  |
-| `placeholder` | String |  | `'选择日期'` |  |
-| `min` | String |  | `''` |  |
-| `max` | String |  | `''` |  |
-| `disabled` | Boolean |  | `false` |  |
-| `error` | String |  | `''` |  |
+| `model-value` | String |  | `''` | Date format: `YYYY-MM-DD` |
+| `label` | String |  | `''` | Field label |
+| `placeholder` | String |  | `''` | Prompt when no date is selected |
+| `min` | String |  | `''` | First selectable date, inclusive |
+| `max` | String |  | `''` | Last selectable date, inclusive |
+| `disabled` | Boolean |  | `false` | Disable the control |
+| `error` | String |  | `''` | Validation error |
+| `description` | String |  | `''` | Supporting text below the field |
+| `locale` | String |  | `''` | Defaults to the locale from `FluentTheme` |
+| `year-visible` | Boolean |  | `true` | Show the year column |
+| `month-visible` | Boolean |  | `true` | Show the month column |
+| `day-visible` | Boolean |  | `true` | Show the day column |
 
 #### Events
 
 | Event | Description |
 |---|---|
-| `@update:model-value` | |
-| `@change` | |
+| `@update:model-value` | Update the model when a new date is confirmed |
+| `@change` | Emitted on a new confirmed date, never on scrolling or cancellation. |
+
+#### Example
+
+```vue
+<FluentDatePicker v-model="date" min="2024-01-01" :day-visible="false" />
+```
+
+### FluentTimePicker
+
+The custom time picker panel is teleported to the document body to avoid clipping by parent containers.
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `model-value` | String |  | `''` | `HH:mm`, or `HH:mm:ss` with seconds enabled |
+| `label` | String |  | `''` | Label |
+| `placeholder` | String |  | `'选择时间'` | Placeholder for an empty value |
+| `disabled` | Boolean |  | `false` | Disable the picker |
+| `show-seconds` | Boolean |  | `false` | Show the seconds column |
+| `minute-step` | Number |  | `1` | Minute increment |
+| `error` | String |  | `''` | Error message |
+| `description` | String |  | `''` | Supporting text |
+
+#### Events
+
+| Event | Description |
+|---|---|
+| `@update:model-value` | Update the bound time |
+| `@change` | Commit the time on confirmation |
+
+#### Example
+
+```vue
+<FluentTimePicker v-model="time" :minute-step="5" />
+```
 
 ### FluentDropDownButton
 
@@ -502,6 +589,32 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 | `@update:model-value` | |
 | `@update:selected-index` | |
 | `@change` | |
+
+### FluentRadioButtons
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `model-value` | String \| Number \| Object |  | `null` |  |
+| `items` | Array | ✓ | — |  |
+| `label` | String |  | `''` |  |
+| `label-key` | String |  | `'label'` |  |
+| `value-key` | String |  | `'value'` |  |
+| `disabled` | Boolean |  | `false` |  |
+
+#### Events
+
+| Event | Description |
+|---|---|
+| `@update:model-value` | |
+| `@change` | |
+
+#### Example
+
+```vue
+<FluentRadioButtons v-model="value" :items="options" />
+```
 
 ### FluentRepeatButton
 
@@ -738,6 +851,32 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 | `@update:model-value` | |
 | `@change` | |
 
+### FluentToggleSplitButton
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `model-value` | Boolean |  | `false` |  |
+| `label` | String |  | `''` |  |
+| `icon` | String |  | `''` |  |
+| `items` | Array |  | `() => []` |  |
+| `disabled` | Boolean |  | `false` |  |
+
+#### Events
+
+| Event | Description |
+|---|---|
+| `@update:model-value` | |
+| `@change` | |
+| `@select` | |
+
+#### Example
+
+```vue
+<FluentToggleSplitButton v-model="checked" label="Bold" :items="items" />
+```
+
 ### FluentRating
 
 #### Props
@@ -765,12 +904,15 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 
 ### FluentCard
 
+Cards inherit the material from FluentTheme. Override the background with a material name or a MaterialConfig object.
+
 #### Props
 
 | Prop | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `hoverable` | Boolean |  | `false` |  |
-| `material` | String |  | `'acrylic'` |  |
+| `material` | String \| Object |  | — | `solid`, `none`, `acrylic`, `mica`, `mica-alt`, `liquid-glass` or a `MaterialConfig` object |
+| `wallpaper` | String |  | `''` | Image URL or CSS gradient for mica |
 
 #### Events
 
@@ -787,7 +929,7 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 #### Example
 
 ```vue
-<FluentCard material="acrylic">任意卡片内容</FluentCard>
+<FluentCard :material="{ type: 'acrylic', blurAmount: 18, tintOpacity: 0.6 }">{{ title }}</FluentCard>
 ```
 
 ### FluentCol
@@ -960,6 +1102,33 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 | Slot | Description |
 |---|---|
 | `#default` | |
+
+### FluentTextBlock
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `text` | String \| Number |  | `''` |  |
+| `size` | String |  | `'body'` |  |
+| `weight` | String |  | `'regular'` |  |
+| `color` | String |  | `''` |  |
+| `align` | String |  | `'left'` |  |
+| `wrap` | Boolean |  | `false` |  |
+| `selectable` | Boolean |  | `false` |  |
+| `max-lines` | Number |  | `0` |  |
+
+#### Slots
+
+| Slot | Description |
+|---|---|
+| `#default` | |
+
+#### Example
+
+```vue
+<FluentTextBlock>{{ title }}</FluentTextBlock>
+```
 
 ### FluentTabs
 
@@ -1332,6 +1501,66 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 | `#trigger` | |
 | `#default` | |
 | `#footer` | |
+
+### FluentMenuFlyout
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `model-value` | Boolean |  | `undefined` |  |
+| `items` | Array | ✓ | — |  |
+| `placement` | String |  | `'bottom-start'` |  |
+
+#### Events
+
+| Event | Description |
+|---|---|
+| `@update:model-value` | |
+| `@select` | |
+| `@open` | |
+| `@close` | |
+
+#### Slots
+
+| Slot | Description |
+|---|---|
+| `#trigger` | |
+
+#### Example
+
+```vue
+<FluentMenuFlyout :items="items" @select="onSelect"><template #trigger><FluentButton>Menu</FluentButton></template></FluentMenuFlyout>
+```
+
+### FluentCommandBarFlyout
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `commands` | Array | ✓ | — |  |
+| `placement` | String |  | `'bottom-end'` |  |
+
+#### Events
+
+| Event | Description |
+|---|---|
+| `@command` | |
+| `@open` | |
+| `@close` | |
+
+#### Slots
+
+| Slot | Description |
+|---|---|
+| `#trigger` | |
+
+#### Example
+
+```vue
+<FluentCommandBarFlyout :commands="commands" @command="onCommand"><template #trigger><FluentButton>Commands</FluentButton></template></FluentCommandBarFlyout>
+```
 
 ## Navigation
 
@@ -1906,23 +2135,125 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 | `@load` | |
 | `@error` | |
 
-### FluentLiquidGlass
+### FluentAcrylic
+
+For flyouts and menus. Blurs the live backdrop, then adds luminosity, tint and grain. Falls back to a solid color for reduced transparency or missing backdrop filters.
 
 #### Props
 
 | Prop | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `variant` | String |  | `'light'` |  |
-| `blur` | Number |  | `20` |  |
-| `opacity` | Number |  | `0.7` |  |
-| `animated` | Boolean |  | `true` |  |
-| `accent-color` | String |  | `'#0078d4'` |  |
+| `theme` | String |  | — | Inherit the theme or set system, light or dark |
+| `blur-amount` | Number |  | — | Backdrop blur radius in CSS pixels, default 30 |
+| `saturate` | Number |  | — | Saturation multiplier; 1 preserves original colors |
+| `tint-color` | String |  | — | Tint color, derived from the theme by default |
+| `tint-opacity` | Number |  | — | Tint opacity, from 0 to 1 |
+| `luminosity-color` | String |  | — | Luminosity color, derived from the theme by default |
+| `luminosity-opacity` | Number |  | — | Luminosity strength from 0 to 1, default 0.35 |
+| `noise-opacity` | Number |  | — | Grain opacity, default 0.06; set to 0 to disable |
+| `fallback-color` | String |  | — | Opaque fallback color |
+| `radius` | String |  | — | CSS border radius |
 
 #### Slots
 
 | Slot | Description |
 |---|---|
 | `#default` | |
+
+#### Example
+
+```vue
+<FluentAcrylic :blur-amount="24" :tint-opacity="0.55" radius="8px">{{ title }}</FluentAcrylic>
+```
+
+### FluentMica
+
+An opaque window base that blurs only the app wallpaper, never the controls behind it. It turns solid when the window loses focus.
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `variant` | String |  | `'base'` | Standard Mica or higher-contrast Mica Alt Options: `base`, `alt` |
+| `theme` | String |  | — | Inherit the theme or set system, light or dark |
+| `wallpaper` | String |  | — | Image URL or CSS gradient for mica |
+| `active` | Boolean |  | `undefined` | Window activation; follows focus when omitted |
+| `blur-amount` | Number |  | — | Wallpaper blur radius in CSS pixels, default 32 |
+| `saturate` | Number |  | — | Saturation multiplier; 1 preserves original colors |
+| `tint-color` | String |  | — | Tint color, derived from the theme by default |
+| `tint-opacity` | Number |  | — | Tint opacity, from 0 to 1 |
+| `fallback-color` | String |  | — | Opaque fallback color |
+| `radius` | String |  | — | CSS border radius |
+
+#### Slots
+
+| Slot | Description |
+|---|---|
+| `#default` | |
+
+#### Example
+
+```vue
+<FluentMica variant="alt" wallpaper="/images/wallpaper.webp" radius="12px">{{ title }}</FluentMica>
+```
+
+### FluentLiquidGlass
+
+Refraction affects the backdrop, leaving the content sharp. Browsers with backdrop blur but no SVG displacement retain the blur. Reduced transparency uses a solid background.
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `variant` | String |  | `'light'` | Glass tint preset Options: `light`, `dark`, `colored`, `accent`, `clear` |
+| `blur` | Number |  | `3` | Backdrop blur radius in CSS pixels |
+| `opacity` | Number |  | — | Tint opacity; defaults to the selected variant |
+| `animated` | Boolean |  | `true` | Animate hover and press states |
+| `accent-color` | String |  | `'var(--accent, #0078d4)'` | Color used by the `accent` variant |
+| `noise` | Boolean |  | `true` | Overlay fine grain |
+| `dispersion` | Boolean |  | `true` | Separate color channels during refraction |
+| `refraction` | Boolean |  | `true` | Refract the backdrop at the edges |
+| `refraction-strength` | Number |  | `16` | Maximum edge displacement in CSS pixels |
+| `dispersion-strength` | Number |  | `0.5` | Color dispersion during refraction, from 0 to 1 |
+| `pointer-tracking` | Boolean |  | `true` | Move the highlight with the pointer |
+| `radius` | String |  | `''` | CSS border radius |
+
+#### Slots
+
+| Slot | Description |
+|---|---|
+| `#default` | |
+
+#### Example
+
+```vue
+<FluentLiquidGlass variant="clear" radius="24px" :blur="2" :refraction-strength="16" :dispersion-strength="0.5">{{ title }}</FluentLiquidGlass>
+```
+
+### FluentMaterialBackdrop
+
+Inherits the theme and material from FluentTheme. Mica uses an app-supplied image or CSS gradient. Acrylic and liquid glass sample the content behind the component.
+
+#### Props
+
+| Prop | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `material` | String \| Object |  | — | `solid`, `none`, `acrylic`, `mica`, `mica-alt`, `liquid-glass` or a `MaterialConfig` object |
+| `theme` | String |  | `''` | Inherit the theme or set system, light or dark |
+| `wallpaper` | String |  | `''` | Image URL or CSS gradient for mica |
+| `radius` | String |  | `''` | CSS border radius |
+
+#### Slots
+
+| Slot | Description |
+|---|---|
+| `#default` | |
+
+#### Example
+
+```vue
+<FluentMaterialBackdrop material="mica" wallpaper="/images/wallpaper.webp" radius="12px">{{ title }}</FluentMaterialBackdrop>
+```
 
 ### FluentMediaPlayer
 
@@ -2269,12 +2600,15 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 
 ### FluentTheme
 
+Provides the theme, material and date locale to descendants. Set the theme to system, light or dark.
+
 #### Props
 
 | Prop | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `theme` | String |  | `'system'` |  |
-| `material` | String |  | `'acrylic'` |  |
+| `theme` | String |  | `'system'` | Inherit the theme or set system, light or dark |
+| `material` | String \| Object |  | `'acrylic'` | `solid`, `none`, `acrylic`, `mica`, `mica-alt`, `liquid-glass` or a `MaterialConfig` object |
+| `wallpaper` | String |  | `''` | Image URL or CSS gradient for mica |
 | `accent-color` | String |  | `''` |  |
 | `locale` | String |  | `'zh-CN'` |  |
 
@@ -2282,8 +2616,8 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 
 | Event | Description |
 |---|---|
-| `@theme-change` | |
-| `@material-change` | |
+| `@theme-change` | Resolved theme: `light` or `dark` |
+| `@material-change` | New material name or configuration object |
 
 #### Slots
 
@@ -2294,7 +2628,7 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 #### Example
 
 ```vue
-<FluentTheme theme="system" material="acrylic"><App /></FluentTheme>
+<FluentTheme theme="system" material="acrylic" locale="en-US"><App /></FluentTheme>
 ```
 
 ## Other
@@ -2317,24 +2651,6 @@ Complete API reference for the Vue 3 Fluent Design component library. Includes P
 | `#example` | |
 | `#default` | |
 | `#options` | |
-
-### FluentGrid
-
-#### Props
-
-| Prop | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `columns` | Number \| String |  | `1` |  |
-| `rows` | Number \| String |  | `'auto'` |  |
-| `column-spacing` | Number |  | `0` |  |
-| `row-spacing` | Number |  | `0` |  |
-| `padding` | String \| Number |  | `0` |  |
-
-#### Slots
-
-| Slot | Description |
-|---|---|
-| `#default` | |
 
 ### FluentAppBarButton
 

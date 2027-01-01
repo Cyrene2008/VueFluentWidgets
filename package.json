@@ -1,6 +1,6 @@
 {
   "name": "vue-fluent-widgets",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "A collection of Fluent Design System (WinUI3) components for Vue",
   "author": "Cyrene2008 <https://github.com/Cyrene2008>",
   "type": "module",
@@ -8,10 +8,11 @@
     "dev": "bun --cwd demo dev",
     "build": "bun --cwd packages/vue-fluent-widgets build",
     "build:demo": "bun --cwd demo build",
-    "docs:generate": "node scripts/generate-component-api.mjs",
-    "docs:check": "node scripts/generate-component-api.mjs --check",
+    "docs:generate": "node scripts/generate-component-api.mjs && node scripts/generate-component-docs.mjs",
+    "docs:check": "node scripts/generate-component-api.mjs --check && node scripts/generate-component-docs.mjs --check",
     "preview": "bun --cwd demo preview",
-    "test": "echo \"No tests specified\" && exit 0"
+    "test": "node --test",
+    "test:browser": "bun run build && node --test tests/browser.mjs"
   },
   "keywords": ["vue", "fluent", "design-system", "winui3", "components"],
   "license": "MIT",
@@ -26,7 +27,7 @@
   "devDependencies": {
     "@babel/parser": "^7.28.0",
     "@vue/compiler-dom": "^3.5.0",
-    "@vue/compiler-sfc": "^3.5.0"
+    "@vue/compiler-sfc": "^3.5.0",
+    "playwright-core": "1.66.1"
   }
 }
-

@@ -45,7 +45,7 @@
 </template>
 
 <script setup>
-import { watch } from 'vue'
+import { useOverlay } from '../utils/useOverlay.js'
 import FluentIcon from './FluentIcon.vue'
 import FluentButton from './FluentButton.vue'
 
@@ -79,21 +79,7 @@ const onSecondaryClick = () => {
   close()
 }
 
-const onKeyDown = (event) => {
-  if (event.key === 'Escape' && props.closeOnEscape && props.modelValue) {
-    close()
-  }
-}
-
-watch(() => props.modelValue, (value) => {
-  if (value) {
-    document.addEventListener('keydown', onKeyDown)
-    document.body.style.overflow = 'hidden'
-  } else {
-    document.removeEventListener('keydown', onKeyDown)
-    document.body.style.overflow = ''
-  }
-})
+useOverlay(() => props.modelValue, props, close, { lockScroll: true })
 </script>
 
 <style scoped>
@@ -207,22 +193,29 @@ watch(() => props.modelValue, (value) => {
   border-top: 1px solid var(--border-strong);
 }
 
-/* Transitions */
-.dialog-enter-active {
-  transition: all 0.3s ease;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-enter-active {
+    transition: opacity var(--duration-normal) var(--ease-standard);
+  }
 
-.dialog-leave-active {
-  transition: all 0.2s ease;
-}
+  .dialog-leave-active {
+    transition: opacity var(--duration-fast) ease-in;
+  }
 
-.dialog-enter-from,
-.dialog-leave-to {
-  opacity: 0;
-}
+  .dialog-enter-active > .fluent-content-dialog,
+  .dialog-leave-active > .fluent-content-dialog {
+    transition: inherit;
+    transition-property: transform;
+  }
 
-.dialog-enter-from .fluent-content-dialog,
-.dialog-leave-to .fluent-content-dialog {
-  transform: scale(0.95);
+  .dialog-enter-from,
+  .dialog-leave-to {
+    opacity: 0;
+  }
+
+  .dialog-enter-from > .fluent-content-dialog,
+  .dialog-leave-to > .fluent-content-dialog {
+    transform: scale(0.95);
+  }
 }
 </style>

@@ -8,6 +8,7 @@
         "@babel/parser": "^7.28.0",
         "@vue/compiler-dom": "^3.5.0",
         "@vue/compiler-sfc": "^3.5.0",
+        "playwright-core": "1.66.1",
       },
     },
     "demo": {
@@ -28,7 +29,7 @@
     },
     "packages/vue-fluent-widgets": {
       "name": "vue-fluent-widgets",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "dependencies": {
         "@iconify/vue": "^4.3.0",
       },
@@ -211,6 +212,8 @@
     "picocolors": ["picocolors@1.1.1", "https://registry.npmmirror.com/picocolors/-/picocolors-1.1.1.tgz", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
 
     "picomatch": ["picomatch@4.0.5", "https://registry.npmmirror.com/picomatch/-/picomatch-4.0.5.tgz", {}, "sha512-RvwwcruNjI1ncT5xRakeyS9Lf8lcItv34KD+aif+VH9kduAyfYBipGh12274xtenIPZ119/R9BdTBa8gAwSh0A=="],
+
+    "playwright-core": ["playwright-core@1.66.1", "https://registry.npmmirror.com/playwright-core/-/playwright-core-1.66.1.tgz", { "bin": { "playwright-core": "cli.js" } }, "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg=="],
 
     "postcss": ["postcss@8.5.26", "https://registry.npmmirror.com/postcss/-/postcss-8.5.26.tgz", { "dependencies": { "nanoid": "^3.3.17", "picocolors": "^1.1.1", "source-map-js": "^1.2.1" } }, "sha512-u82N74LFzG8ca+dD8puPnplTXoGH4fTPpVGuIbt36G3qvNlkvfD0lEAZSxaly3KX8TS/L1A1gsCEmvKmBcVbkQ=="],
 

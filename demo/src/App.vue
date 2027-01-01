@@ -1,5 +1,5 @@
 <template>
-  <div class="demo-app" :class="{ 'theme-dark': isDark, 'theme-light': !isDark }">
+  <div class="demo-app">
     <NavigationDock
       :items="navItems"
       :theme-mode="themeMode"
@@ -47,7 +47,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { FluentIcon, FluentMediaPlayer } from 'vue-fluent-widgets'
 import NavigationDock from './components/NavigationDock.vue'
 import DemoFooter from './components/DemoFooter.vue'
@@ -57,6 +57,7 @@ import { providePersistentMedia } from './composables/usePersistentMedia.js'
 const themeMode = ref('light')
 const language = ref(localStorage.getItem('demo-language') === 'en' ? 'en' : 'zh')
 provideDemoLocale(language)
+provide('locale', computed(() => language.value === 'en' ? 'en-US' : 'zh-CN'))
 const activeMedia = ref(null)
 const persistentMediaKey = ref(0)
 const persistentPlayerRef = ref(null)
@@ -80,6 +81,7 @@ let colorSchemeQuery
 const updateSystemDark = event => { systemDark.value = event.matches }
 
 const isDark = computed(() => themeMode.value === 'dark' || (themeMode.value === 'system' && systemDark.value))
+provide('theme', computed(() => isDark.value ? 'dark' : 'light'))
 
 const applyTheme = () => {
   const root = document.documentElement

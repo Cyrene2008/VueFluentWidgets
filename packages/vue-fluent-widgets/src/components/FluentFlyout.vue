@@ -5,19 +5,18 @@
         <FluentButton>打开弹出框</FluentButton>
       </slot>
     </div>
-    
+
     <Teleport to="body">
       <Transition name="flyout">
-        <div v-if="isOpen" class="fluent-flyout-overlay" @click.self="closeOnOverlay">
-          <div 
-            ref="flyoutRef"
-            class="fluent-flyout"
-            :class="[`placement-${placement}`]"
-            :style="flyoutStyle"
+        <div v-if="isOpen" class="fluent-flyout-overlay" @click.self="closeOnOverlay && close()">
+          <AcrylicFlyout
+            class="fluent-flyout" :class="'placement-' + placement"
+            :target="wrapperRef" :placement="placement"
+            :close-on-escape="closeOnEscape" @dismiss="close"
           >
             <div v-if="title" class="flyout-header">
               <h3 class="flyout-title">{{ title }}</h3>
-              <button v-if="closable" class="flyout-close" @click="close">
+              <button v-if="closable" type="button" class="flyout-close" @click="close">
                 <FluentIcon icon="dismiss-16-regular" :width="16" />
               </button>
             </div>
@@ -27,7 +26,7 @@
             <div v-if="$slots.footer" class="flyout-footer">
               <slot name="footer"></slot>
             </div>
-          </div>
+          </AcrylicFlyout>
         </div>
       </Transition>
     </Teleport>
@@ -35,7 +34,8 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
+import AcrylicFlyout from './AcrylicFlyout.vue'
 import FluentIcon from './FluentIcon.vue'
 import FluentButton from './FluentButton.vue'
 
@@ -51,95 +51,21 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'open', 'close'])
 
 const wrapperRef = ref(null)
-const flyoutRef = ref(null)
 const localIsOpen = ref(false)
-const position = ref({ top: 0, left: 0 })
-
 const isOpen = computed(() => props.modelValue ?? localIsOpen.value)
 
-const flyoutStyle = computed(() => ({
-  top: `${position.value.top}px`,
-  left: `${position.value.left}px`
-}))
-
-const toggle = () => {
-  if (isOpen.value) {
-    close()
-  } else {
-    open()
-  }
-}
-
-const open = () => {
+function toggle() {
+  if (isOpen.value) return close()
   localIsOpen.value = true
   emit('update:modelValue', true)
   emit('open')
-  nextTick(() => {
-    updatePosition()
-  })
 }
 
-const close = () => {
+function close() {
   localIsOpen.value = false
   emit('update:modelValue', false)
   emit('close')
 }
-
-const updatePosition = () => {
-  if (!wrapperRef.value || !flyoutRef.value) return
-  
-  const triggerRect = wrapperRef.value.getBoundingClientRect()
-  const flyoutRect = flyoutRef.value.getBoundingClientRect()
-  const gap = 8
-  
-  let top = 0
-  let left = 0
-  
-  switch (props.placement) {
-    case 'top':
-      top = triggerRect.top - flyoutRect.height - gap
-      left = triggerRect.left + (triggerRect.width - flyoutRect.width) / 2
-      break
-    case 'bottom':
-      top = triggerRect.bottom + gap
-      left = triggerRect.left + (triggerRect.width - flyoutRect.width) / 2
-      break
-    case 'left':
-      top = triggerRect.top + (triggerRect.height - flyoutRect.height) / 2
-      left = triggerRect.left - flyoutRect.width - gap
-      break
-    case 'right':
-      top = triggerRect.top + (triggerRect.height - flyoutRect.height) / 2
-      left = triggerRect.right + gap
-      break
-  }
-  
-  // 确保不超出视口
-  top = Math.max(gap, Math.min(top, window.innerHeight - flyoutRect.height - gap))
-  left = Math.max(gap, Math.min(left, window.innerWidth - flyoutRect.width - gap))
-  
-  position.value = { top, left }
-}
-
-const onKeyDown = (event) => {
-  if (event.key === 'Escape' && props.closeOnEscape && isOpen.value) {
-    close()
-  }
-}
-
-watch(() => props.modelValue, (value) => {
-  if (value) {
-    nextTick(() => updatePosition())
-  }
-})
-
-onMounted(() => {
-  document.addEventListener('keydown', onKeyDown)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('keydown', onKeyDown)
-})
 </script>
 
 <style scoped>
@@ -158,19 +84,15 @@ onUnmounted(() => {
 }
 
 .fluent-flyout {
-  position: absolute;
-  z-index: 1001;
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
-  min-width: 200px;
-  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  min-width: min(200px, 100vw - 16px);
+  max-width: min(400px, 100vw - 16px);
   max-height: 80vh;
-  overflow: hidden;
 }
 
 .flyout-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -206,10 +128,11 @@ onUnmounted(() => {
 .flyout-content {
   padding: 16px;
   overflow-y: auto;
-  max-height: calc(80vh - 120px);
+  min-height: 0;
 }
 
 .flyout-footer {
+  flex-shrink: 0;
   display: flex;
   justify-content: flex-end;
   gap: 8px;

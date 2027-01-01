@@ -6,7 +6,7 @@
       <FluentIcon icon="clock-16-regular" :width="16" />
     </button>
     <Teleport to="body">
-      <Transition name="dropdown">
+      <Transition name="fluent-picker" @before-leave="el => el.inert = true">
         <div v-if="isOpen" ref="dropdownRef" class="time-picker-dropdown" :style="dropdownStyle" @click.stop>
           <div class="time-picker-columns">
             <label><span>时</span><select v-model="hour"><option v-for="value in 24" :key="value" :value="value - 1">{{ pad(value - 1) }}</option></select></label>
@@ -74,7 +74,10 @@ function updateDropdownPosition() {
   const above = trigger.top > height + margin
   const top = above ? trigger.top - height - 4 : Math.min(window.innerHeight - height - margin, trigger.bottom + 4)
   const left = Math.max(margin, Math.min(trigger.left, window.innerWidth - width - margin))
-  dropdownStyle.value = { position: 'fixed', top: `${top}px`, left: `${left}px`, zIndex: 100000 }
+  dropdownStyle.value = {
+    position: 'fixed', top: `${top}px`, left: `${left}px`, zIndex: 100000,
+    transformOrigin: above ? 'bottom' : 'top', '--picker-offset': above ? '8px' : '-8px'
+  }
 }
 
 function toggle() {
@@ -84,20 +87,8 @@ function toggle() {
     return
   }
   syncValue()
-  setEstimatedDropdownPosition()
   isOpen.value = true
-  nextTick(() => requestAnimationFrame(updateDropdownPosition))
-}
-
-function setEstimatedDropdownPosition() {
-  const trigger = triggerRef.value?.getBoundingClientRect()
-  if (!trigger) return
-  const margin = 8
-  const width = Math.min(220, window.innerWidth - margin * 2)
-  const height = 145
-  const top = trigger.top >= height + margin ? trigger.top - height - 4 : Math.max(margin, Math.min(window.innerHeight - height - margin, trigger.bottom + 4))
-  const left = Math.max(margin, Math.min(trigger.left, window.innerWidth - width - margin))
-  dropdownStyle.value = { position: 'fixed', top: `${top}px`, left: `${left}px`, zIndex: 100000 }
+  nextTick(updateDropdownPosition)
 }
 
 function confirm() {

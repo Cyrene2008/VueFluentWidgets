@@ -1,12 +1,20 @@
 :root {
   --fluent-accent: #0078d4;
+}
+
+:root,
+.theme-light,
+.theme-dark {
   --accent: var(--fluent-accent);
   --accent-light: color-mix(in srgb, var(--accent), white 34%);
   --accent-dark: color-mix(in srgb, var(--accent), black 18%);
   --accent-hover: color-mix(in srgb, var(--accent), black 12%);
   --accent-200: color-mix(in srgb, var(--accent), white 72%);
   --accent-50: color-mix(in srgb, var(--accent), white 92%);
+}
 
+:root,
+.theme-light {
   --bg-base: #f3f3f3;
   --bg-card: rgba(255, 255, 255, 0.72);
   --bg-card-solid: #ffffff;
@@ -17,7 +25,6 @@
   --bg-code: #f5f5f5;
 
   /* Material tokens */
-  --mica-wallpaper: none; /* 用户可设置为图片地址 / url(...) */
   --material-noise: none;
   --material-noise-opacity: 0.06;
 

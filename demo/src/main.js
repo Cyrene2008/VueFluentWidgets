@@ -3,7 +3,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { addCollection } from '@iconify/vue/dist/iconify.mjs'
 import App from './App.vue'
 import VueFluentWidgets from 'vue-fluent-widgets'
-import '../../packages/vue-fluent-widgets/dist/vue-fluent-widgets.css'
 import './styles/demo-fonts.css'
 
 // 导入 Fluent 图标集

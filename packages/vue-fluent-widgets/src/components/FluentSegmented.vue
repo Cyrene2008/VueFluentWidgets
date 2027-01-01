@@ -9,6 +9,8 @@
         v-for="(item, index) in items"
         :key="index"
         class="segmented-item"
+        type="button"
+        :aria-pressed="selectedIndex === index"
         :class="{ 'is-selected': selectedIndex === index }"
         :disabled="disabled"
         @click="selectItem(index)"
@@ -41,9 +43,8 @@ const selectedIndex = computed(() => {
 })
 
 const indicatorStyle = computed(() => {
-  const width = 100 / props.items.length
   return {
-    width: `${width}%`,
+    width: `calc((100% - 4px) / ${props.items.length || 1})`,
     transform: `translateX(${selectedIndex.value * 100}%)`
   }
 })
@@ -68,7 +69,9 @@ const selectItem = (index) => {
 }
 
 .segmented-items {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   position: relative;
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
@@ -115,5 +118,9 @@ const selectItem = (index) => {
 
 .segmented-item-label {
   font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmented-indicator, .segmented-item { transition: none; }
 }
 </style>

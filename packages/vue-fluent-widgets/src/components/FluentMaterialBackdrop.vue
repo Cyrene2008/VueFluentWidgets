@@ -1,98 +1,113 @@
 <template>
   <div
-    class="fluent-material-backdrop"
-    :class="[`mb-${materialType}`, { 'mb-no-blur': !blurSupported }]"
-    :style="backdropStyles"
+    class="fluent-material-backdrop" :class="['mb-' + type, props.theme && 'theme-' + theme, { 'mb-fallback': fallback }]"
+    :style="styles" @pointermove="track" @pointerleave="clear"
   >
-    <!-- Mica: 壁纸层（wallpaper / 渐变模拟桌面壁纸） -->
-    <div v-if="hasWallpaperLayer" class="mb-layer mb-wallpaper" aria-hidden="true"></div>
-
-    <!-- 色彩层 (tint) -->
-    <div v-if="showTint" class="mb-layer mb-tint" aria-hidden="true"></div>
-
-    <!-- 亮度层 (luminosity) -->
-    <div v-if="showLuminosity" class="mb-layer mb-luminosity" aria-hidden="true"></div>
-
-    <!-- 噪点纹理层 (grain) -->
-    <div v-if="showNoise" class="mb-layer mb-noise" aria-hidden="true"></div>
-
-    <!-- 折射/高光层（Liquid Glass 专用） -->
-    <div v-if="isLiquidGlass" class="mb-layer mb-refraction" aria-hidden="true"></div>
-
-    <!-- 模糊层：承载 backdrop-filter -->
-    <div v-if="showBlur" class="mb-layer mb-blur" aria-hidden="true"></div>
-
-    <!-- 内容 -->
-    <div class="mb-content">
-      <slot></slot>
+    <!-- Sample before any blend groups: a blend inside .mb-layers isolates its descendants. -->
+    <GlassLens v-if="glass && !fallback" class="mb-sample" aria-hidden="true"
+      :strength="config.refraction === false ? 0 : config.refractionStrength ?? 16"
+      :dispersion="config.dispersion === false ? 0 : Math.min(1, Math.max(0, config.dispersionStrength ?? 0.5))"
+      :radius="radius"
+    />
+    <AcrylicBrush v-else-if="type === 'acrylic' && !fallback" class="mb-sample mb-blur" aria-hidden="true"
+      :luminosity="+styles['--material-luminosity-opacity']" />
+    <div v-if="type !== 'none'" class="mb-layers" aria-hidden="true">
+      <template v-if="!fallback">
+        <div v-if="mica" class="mb-wallpaper" />
+        <div v-if="glass && +styles['--material-luminosity-opacity']" class="mb-luminosity" />
+        <div class="mb-tint" />
+        <div v-if="translucent && +styles['--material-noise-opacity']" class="mb-noise" />
+        <div v-if="glass" class="mb-edge" />
+        <div v-if="tracking" ref="highlight" class="mb-specular" />
+      </template>
     </div>
+    <slot />
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { getMaterialStyles, supportsBackdropFilter } from '../utils/material'
+import { computed, inject, onBeforeUnmount, onMounted, provide, ref, unref, watchEffect } from 'vue'
+import GlassLens from './GlassLens.vue'
+import AcrylicBrush from './AcrylicBrush.vue'
+import { getMaterialStyles, supportsBackdropFilter, wallpaperImage } from '../utils/material'
+import { useMedia } from '../utils/useMedia'
 
 const props = defineProps({
-  material: { type: [String, Object], default: 'acrylic' },
-  theme: { type: String, default: 'light' }, // light | dark
-  wallpaper: { type: String, default: '' }
+  material: { type: [String, Object] },
+  theme: { type: String, default: '' },
+  wallpaper: { type: String, default: '' },
+  radius: { type: String, default: '' }
 })
+const inheritedTheme = inject('theme', null)
+const inheritedMaterial = inject('material', 'acrylic')
+const supported = ref(false)
+onMounted(() => { supported.value = supportsBackdropFilter() })
+const mode = computed(() => props.theme || unref(inheritedTheme) || 'system')
+const systemDark = useMedia('(prefers-color-scheme: dark)', () => mode.value === 'system')
+const theme = computed(() => mode.value === 'dark' || (mode.value === 'system' && systemDark.value) ? 'dark' : 'light')
+provide('theme', theme)
+const config = computed(() => {
+  const material = props.material || unref(inheritedMaterial) || 'acrylic'
+  return typeof material === 'string' ? { type: material } : material
+})
+const styles = computed(() => {
+  const vars = getMaterialStyles(config.value, theme.value, supported.value)
+  if (props.wallpaper) vars['--mica-wallpaper'] = wallpaperImage(props.wallpaper)
+  if (props.radius) vars.borderRadius = props.radius
+  return vars
+})
+const type = computed(() => styles.value['--material-type'])
+const mica = computed(() => type.value === 'mica' || type.value === 'mica-alt')
+const glass = computed(() => type.value === 'liquid-glass')
+const translucent = computed(() => glass.value || type.value === 'acrylic')
+const reduced = useMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)', () => translucent.value || mica.value)
+const motion = useMedia('(prefers-reduced-motion: reduce)', () => glass.value)
+const focused = ref(true)
+onMounted(() => {
+  watchEffect(cleanup => {
+    if (!mica.value || config.value.active != null) return
+    const update = () => { focused.value = document.hasFocus() }
+    update()
+    window.addEventListener('focus', update)
+    window.addEventListener('blur', update)
+    cleanup(() => {
+      window.removeEventListener('focus', update)
+      window.removeEventListener('blur', update)
+    })
+  })
+})
+const fallback = computed(() =>
+  (translucent.value && !supported.value) ||
+  (mica.value && !(config.value.active ?? focused.value)) ||
+  ((translucent.value || mica.value) && reduced.value)
+)
+const tracking = computed(() => glass.value && config.value.pointerTracking !== false && !motion.value)
+const highlight = ref(null)
+let frame = null
+let pointerX, pointerY
 
-// —— 背景降级检测：不支持 backdrop-filter 时回退纯色（WinUI Acrylic fallback 行为）——
-const blurSupported = ref(true)
-if (typeof window !== 'undefined') {
-  blurSupported.value = supportsBackdropFilter()
+function track({ clientX, clientY }) {
+  if (!highlight.value) return
+  pointerX = clientX
+  pointerY = clientY
+  if (frame === null) frame = requestAnimationFrame(positionHighlight)
 }
 
-const materialType = computed(() =>
-  typeof props.material === 'string' ? props.material : props.material.type
-)
-
-const config = computed(() => {
-  const styles = getMaterialStyles(props.material, props.theme === 'dark' ? 'dark' : 'light')
-  return styles
-})
-
-const isAcrylic = computed(() => materialType.value === 'acrylic')
-const isMica = computed(() => materialType.value === 'mica' || materialType.value === 'mica-alt')
-const isLiquidGlass = computed(() => materialType.value === 'liquid-glass')
-const isSolid = computed(() => materialType.value === 'solid' || materialType.value === 'none')
-
-const hasWallpaperLayer = computed(() => isMica.value)
-
-const showTint = computed(() => {
-  if (isSolid.value) return false
-  return parseFloat(config.value['--material-tint-opacity'] || '1') > 0
-})
-
-const showLuminosity = computed(() => {
-  if (isSolid.value || isMica.value) return false
-  return parseFloat(config.value['--material-luminosity-opacity'] || '0') > 0
-})
-
-const showNoise = computed(() => {
-  if (isSolid.value || isMica.value) return false
-  return parseFloat(config.value['--material-noise-opacity'] || '0') > 0
-})
-
-const showBlur = computed(() => {
-  if (isSolid.value || isMica.value) return false
-  return blurSupported.value && parseFloat(config.value['--material-blur'] || '0') > 0
-})
-
-const backdropStyles = computed(() => {
-  const styles = { ...config.value }
-
-  // 壁纸：优先组件 prop，其次使用者通过 CSS 配置 --mica-wallpaper，最后渐变模拟
-  if (isMica.value) {
-    const wallpaper = props.wallpaper || ''
-    styles['--mb-wallpaper-mode'] = wallpaper ? 'image' : 'auto'
-    if (wallpaper) styles['--mb-wallpaper'] = wallpaper
-  }
-
-  return styles
-})
+function positionHighlight() {
+  frame = null
+  const el = highlight.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  el.style.setProperty('--glass-x', `${pointerX - rect.left}px`)
+  el.style.setProperty('--glass-y', `${pointerY - rect.top}px`)
+  el.style.opacity = '1'
+}
+function clear() {
+  if (frame !== null) cancelAnimationFrame(frame)
+  frame = null
+  if (highlight.value) highlight.value.style.opacity = '0'
+}
+onBeforeUnmount(clear)
 </script>
 
 <style scoped>
@@ -100,87 +115,45 @@ const backdropStyles = computed(() => {
   position: relative;
   isolation: isolate;
   border-radius: inherit;
-  overflow: hidden;
-  transform: translateZ(0);
 }
-
-.mb-layer {
+.theme-light { color-scheme: light; color: var(--text-primary); }
+.theme-dark { color-scheme: dark; color: var(--text-primary); }
+.mb-sample, .mb-layers, .mb-layers > * {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   pointer-events: none;
 }
-
-/* 壁纸层：Mica 采样桌面壁纸的 Web 等效物 */
-.mb-wallpaper {
-  z-index: 0;
+.mb-sample { z-index: -2; }
+.mb-layers { z-index: -1; overflow: hidden; }
+.mb-fallback > .mb-layers, .mb-mica > .mb-layers, .mb-mica-alt > .mb-layers {
+  background: var(--material-fallback);
 }
-
-/* image 模式：使用组件 prop 传入的壁纸 */
-.fluent-material-backdrop[style*='--mb-wallpaper-mode: image'] .mb-wallpaper {
-  background-image: var(--mb-wallpaper);
-  background-size: cover;
+.mb-layers > .mb-wallpaper {
+  background-image: var(--mica-wallpaper, linear-gradient(115deg, #4287ce, #b49fe6 45%, #ee83aa));
   background-position: center;
-  filter: brightness(1) saturate(0.9);
-}
-
-/* auto 模式：使用全局 --mica-wallpaper（FluentTheme wallpaper 提供），无则渐变模拟 */
-.fluent-material-backdrop[style*='--mb-wallpaper-mode: auto'] .mb-wallpaper {
-  background-image: var(--mica-wallpaper, none);
   background-size: cover;
-  background-position: center;
+  background-attachment: fixed;
+  filter: blur(var(--material-blur)) saturate(var(--material-saturate));
+  inset: calc(-2 * var(--material-blur));
 }
-
-.fluent-material-backdrop[style*='--mb-wallpaper-mode: auto'] .mb-wallpaper:not([style]) {
-  background-image: var(--mica-wallpaper, linear-gradient(135deg, #e8e8e8, #d8d8d8));
-}
-
-/* tint 层 */
-.mb-tint {
-  z-index: 1;
-  background: var(--material-tint-color, transparent);
-  opacity: var(--material-tint-opacity, 1);
-}
-
-/* luminosity 层 */
 .mb-luminosity {
-  z-index: 2;
-  background: var(--material-luminosity-color, transparent);
-  opacity: var(--material-luminosity-opacity, 0);
-  mix-blend-mode: screen;
+  background: var(--material-luminosity-color);
+  opacity: var(--material-luminosity-opacity);
 }
-
-/* 噪点纹理层（WinUI grain） */
-.mb-noise {
-  z-index: 3;
-  background-image: var(--material-noise, none);
-  background-size: 160px 160px;
-  opacity: var(--material-noise-opacity, 0);
+.mb-tint { background: var(--material-tint-color); opacity: var(--material-tint-opacity); }
+.mb-noise { background-image: var(--material-noise); opacity: var(--material-noise-opacity); }
+.mb-edge {
+  box-shadow: inset 0 1px 1px #fffd, inset 1px 0 1px #fff6,
+    inset 0 -1px 1px #ffffff80, inset -1px 0 1px #fff4, inset 0 0 10px #ffffff25;
+  background: linear-gradient(155deg, #ffffff21, transparent 32%, transparent 75%, #ffffff18);
 }
-
-/* 折射层（液态玻璃：高光 + 边缘色散 + 折射条纹） */
-.mb-refraction {
-  z-index: 4;
-  background:
-    radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.5), transparent 30%),
-    radial-gradient(circle at 82% 100%, rgba(160, 210, 255, 0.14), transparent 36%),
-    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.18) 46%, transparent 58%);
-  filter: saturate(1.25);
+.mb-specular {
+  background: radial-gradient(130px circle at var(--glass-x) var(--glass-y), #ffffff52, transparent);
+  opacity: 0;
+  transition: opacity .18s ease;
 }
-
-/* 模糊层 */
-.mb-blur {
-  z-index: 5;
-  backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
-  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturate));
-}
-
-/* 降级：无 backdrop-filter → 纯色回退 */
-.mb-no-blur {
-  background: var(--material-fallback, var(--bg-card-solid));
-}
-
-.mb-content {
-  position: relative;
-  z-index: 6;
+@media (forced-colors: active) {
+  .mb-fallback > .mb-layers { background: Canvas; }
 }
 </style>

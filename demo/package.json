@@ -2,12 +2,13 @@
   "packageManager": "bun@1.3.14",
   
   "name": "vue-fluent-widgets-demo",
+  "type": "module",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "bun --cwd .. run docs:generate",
+    "predev": "node ../scripts/generate-component-api.mjs",
     "dev": "vite",
-    "prebuild": "bun --cwd .. run docs:generate",
+    "prebuild": "node ../scripts/generate-component-api.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

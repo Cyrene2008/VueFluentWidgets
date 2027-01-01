@@ -14,10 +14,12 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
   - [FluentAutoSuggestBox](#fluentautosuggestbox)
   - [FluentButton](#fluentbutton)
   - [FluentCalendarDatePicker](#fluentcalendardatepicker)
+  - [FluentCalendarView](#fluentcalendarview)
   - [FluentCheckBox](#fluentcheckbox)
   - [FluentColorPicker](#fluentcolorpicker)
   - [FluentComboBox](#fluentcombobox)
   - [FluentDatePicker](#fluentdatepicker)
+  - [FluentTimePicker](#fluenttimepicker)
   - [FluentDropDownButton](#fluentdropdownbutton)
   - [FluentHyperlinkButton](#fluenthyperlinkbutton)
   - [FluentInput](#fluentinput)
@@ -25,6 +27,7 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
   - [FluentNumberBox](#fluentnumberbox)
   - [FluentPasswordBox](#fluentpasswordbox)
   - [FluentRadioButton](#fluentradiobutton)
+  - [FluentRadioButtons](#fluentradiobuttons)
   - [FluentRepeatButton](#fluentrepeatbutton)
   - [FluentRichEditBox](#fluentricheditbox)
   - [FluentSegmented](#fluentsegmented)
@@ -34,6 +37,7 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
   - [FluentTextBox](#fluenttextbox)
   - [FluentToggleButton](#fluenttogglebutton)
   - [FluentToggleSwitch](#fluenttoggleswitch)
+  - [FluentToggleSplitButton](#fluenttogglesplitbutton)
   - [FluentRating](#fluentrating)
 - **布局与内容**
   - [FluentCard](#fluentcard)
@@ -47,6 +51,7 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
   - [FluentSettingsCard](#fluentsettingscard)
   - [FluentSpace](#fluentspace)
   - [FluentStackPanel](#fluentstackpanel)
+  - [FluentTextBlock](#fluenttextblock)
   - [FluentTabs](#fluenttabs)
   - [FluentPivot](#fluentpivot)
   - [FluentPivotItem](#fluentpivotitem)
@@ -65,6 +70,8 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
   - [FluentToast](#fluenttoast)
   - [FluentTooltip](#fluenttooltip)
   - [FluentFlyout](#fluentflyout)
+  - [FluentMenuFlyout](#fluentmenuflyout)
+  - [FluentCommandBarFlyout](#fluentcommandbarflyout)
 - **导航**
   - [FluentBreadcrumbBar](#fluentbreadcrumbbar)
   - [FluentCommandBar](#fluentcommandbar)
@@ -95,7 +102,10 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
   - [FluentIcon](#fluenticon)
   - [FluentImage](#fluentimage)
   - [FluentImageViewer](#fluentimageviewer)
+  - [FluentAcrylic](#fluentacrylic)
+  - [FluentMica](#fluentmica)
   - [FluentLiquidGlass](#fluentliquidglass)
+  - [FluentMaterialBackdrop](#fluentmaterialbackdrop)
   - [FluentMediaPlayer](#fluentmediaplayer)
   - [FluentMediaPlayerElement](#fluentmediaplayerelement)
   - [FluentParallaxView](#fluentparallaxview)
@@ -116,7 +126,6 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
   - [FluentTheme](#fluenttheme)
 - **其他**
   - [FluentControlExample](#fluentcontrolexample)
-  - [FluentGrid](#fluentgrid)
   - [FluentAppBarButton](#fluentappbarbutton)
   - [FluentAppBarSeparator](#fluentappbarseparator)
   - [FluentAppBarToggleButton](#fluentappbartogglebutton)
@@ -196,30 +205,66 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 ### FluentCalendarDatePicker
 **日历日期选择器**
 
+在弹出日历中选中日期即提交。再次点击已选日期会清空选择，绑定值变为 `''`。点击标题或按 Ctrl + ↑ 依次切换到月份、年份视图，按 Ctrl + ↓ 返回下一级。
+
 #### Props
 
 | Prop | 类型 | 必填 | 默认值 | 说明 |
 |---|---|---|---|---|
-| `model-value` | String |  | `''` |  |
-| `label` | String |  | `''` |  |
-| `placeholder` | String |  | `'选择日期'` |  |
-| `disabled` | Boolean |  | `false` |  |
-| `min` | String |  | `''` |  |
-| `max` | String |  | `''` |  |
-| `error` | String |  | `''` |  |
-| `description` | String |  | `''` |  |
+| `model-value` | String |  | `''` | 日期格式：`YYYY-MM-DD` |
+| `label` | String |  | `''` | 字段标签 |
+| `placeholder` | String |  | — | 未选择日期时的提示 |
+| `disabled` | Boolean |  | `false` | 禁用控件 |
+| `min` | String |  | `''` | 最早可选日期，含当天 |
+| `max` | String |  | `''` | 最晚可选日期，含当天 |
+| `error` | String |  | `''` | 错误信息 |
+| `description` | String |  | `''` | 字段下方的辅助说明 |
+| `locale` | String |  | `''` | 默认继承 `FluentTheme` 的语言 |
+| `first-day-of-week` | Number |  | `0` | 星期日为 0，星期六为 6 |
+| `is-today-highlighted` | Boolean |  | `true` | 是否高亮今天 |
 
 #### Events
 
 | 事件名 | 说明 |
 |---|---|
-| `@update:model-value` | |
-| `@change` | |
+| `@update:model-value` | 选择或清空日期后更新绑定值 |
+| `@change` | 返回所选日期，清空时返回 `''` |
 
 #### 示例
 
 ```vue
-<FluentCalendarDatePicker model-value="2026-08-06" label="日期" />
+<FluentCalendarDatePicker v-model="date" :first-day-of-week="1" />
+```
+
+### FluentCalendarView
+**日历视图**
+
+常驻日历。单选绑定日期字符串，再次点击已选日期会清空为 `''`。多选和区间绑定字符串数组。区间第一次选择返回一个起点，第二次返回按日期排序的两个端点。
+
+#### Props
+
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `model-value` | String \| Array |  | `''` | 单选使用 `YYYY-MM-DD` 字符串，多选或区间使用日期字符串数组。 |
+| `selection-mode` | String |  | `'single'` | `none` 仅供浏览，仍可翻页，不会修改绑定值。 可选值: `none`, `single`, `multiple`, `range` |
+| `disabled` | Boolean |  | `false` | 禁用控件 |
+| `min` | String |  | `''` | 最早可选日期，含当天 |
+| `max` | String |  | `''` | 最晚可选日期，含当天 |
+| `locale` | String |  | `''` | 默认继承 `FluentTheme` 的语言 |
+| `first-day-of-week` | Number |  | `0` | 星期日为 0，星期六为 6 |
+| `is-today-highlighted` | Boolean |  | `true` | 是否高亮今天 |
+
+#### Events
+
+| 事件名 | 说明 |
+|---|---|
+| `@update:model-value` | 按选择模式更新绑定值，浏览模式不触发 |
+| `@change` | 返回新的日期字符串或数组，包含未完成区间的起点 |
+
+#### 示例
+
+```vue
+<FluentCalendarView v-model="range" selection-mode="range" :first-day-of-week="1" />
 ```
 
 ### FluentCheckBox
@@ -307,42 +352,55 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 ### FluentDatePicker
 **日期选择器**
 
-使用 Fluent 自绘日历面板，不调用浏览器原生日期选择器；日历面板通过 Teleport 挂载到 `body`，可避开父级溢出裁剪。
+左右键切换滚轮，上下键调整日期。按 Enter 或点击对勾提交，按 Esc 取消。隐藏年月日中的某一列不会改变绑定值的完整日期格式。
 
 #### Props
 
 | Prop | 类型 | 必填 | 默认值 | 说明 |
 |---|---|---|---|---|
-| `model-value` | String |  | `''` |  |
-| `label` | String |  | `''` |  |
-| `placeholder` | String |  | `'选择日期'` |  |
-| `min` | String |  | `''` |  |
-| `max` | String |  | `''` |  |
-| `disabled` | Boolean |  | `false` |  |
-| `error` | String |  | `''` |  |
+| `model-value` | String |  | `''` | 日期格式：`YYYY-MM-DD` |
+| `label` | String |  | `''` | 字段标签 |
+| `placeholder` | String |  | `''` | 未选择日期时的提示 |
+| `min` | String |  | `''` | 最早可选日期，含当天 |
+| `max` | String |  | `''` | 最晚可选日期，含当天 |
+| `disabled` | Boolean |  | `false` | 禁用控件 |
+| `error` | String |  | `''` | 错误信息 |
+| `description` | String |  | `''` | 字段下方的辅助说明 |
+| `locale` | String |  | `''` | 默认继承 `FluentTheme` 的语言 |
+| `year-visible` | Boolean |  | `true` | 显示年份列 |
+| `month-visible` | Boolean |  | `true` | 显示月份列 |
+| `day-visible` | Boolean |  | `true` | 显示日期列 |
 
 #### Events
 
 | 事件名 | 说明 |
 |---|---|
-| `@update:model-value` | |
-| `@change` | |
+| `@update:model-value` | 确认新日期后更新绑定值 |
+| `@change` | 提交新日期时触发。滚动和取消不会触发。 |
+
+#### 示例
+
+```vue
+<FluentDatePicker v-model="date" min="2024-01-01" :day-visible="false" />
+```
 
 ### FluentTimePicker
-**Fluent 时间选择器（自绘面板）**
+**时间选择器**
+
+控件使用 Teleport 将自绘面板挂载到 `body`，不依赖浏览器原生时间选择器，也不会被父级 `overflow` 裁剪。
 
 #### Props
 
-| Prop | 类型 | 默认值 | 说明 |
-|---|---|---|---|
-| `model-value` | String | `''` | `HH:mm`，启用秒时为 `HH:mm:ss` |
-| `label` | String | `''` | 标签 |
-| `placeholder` | String | `'选择时间'` | 空值提示 |
-| `show-seconds` | Boolean | `false` | 显示秒列 |
-| `minute-step` | Number | `1` | 分钟步长 |
-| `disabled` | Boolean | `false` | 禁用控件 |
-| `error` | String | `''` | 错误信息 |
-| `description` | String | `''` | 辅助说明 |
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `model-value` | String |  | `''` | `HH:mm`，启用秒时为 `HH:mm:ss` |
+| `label` | String |  | `''` | 标签 |
+| `placeholder` | String |  | `'选择时间'` | 空值提示 |
+| `disabled` | Boolean |  | `false` | 禁用控件 |
+| `show-seconds` | Boolean |  | `false` | 显示秒列 |
+| `minute-step` | Number |  | `1` | 分钟步长 |
+| `error` | String |  | `''` | 错误信息 |
+| `description` | String |  | `''` | 辅助说明 |
 
 #### Events
 
@@ -351,7 +409,11 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 | `@update:model-value` | 时间值改变 |
 | `@change` | 点击“完成”后提交 |
 
-> 控件使用 Teleport 挂载 Fluent 面板，不依赖浏览器原生时间选择器，也不会被父级 `overflow` 裁剪。
+#### 示例
+
+```vue
+<FluentTimePicker v-model="time" :minute-step="5" />
+```
 
 ### FluentDropDownButton
 **下拉按钮**
@@ -543,6 +605,33 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 | `@update:model-value` | |
 | `@update:selected-index` | |
 | `@change` | |
+
+### FluentRadioButtons
+**单选按钮组**
+
+#### Props
+
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `model-value` | String \| Number \| Object |  | `null` |  |
+| `items` | Array | ✓ | — |  |
+| `label` | String |  | `''` |  |
+| `label-key` | String |  | `'label'` |  |
+| `value-key` | String |  | `'value'` |  |
+| `disabled` | Boolean |  | `false` |  |
+
+#### Events
+
+| 事件名 | 说明 |
+|---|---|
+| `@update:model-value` | |
+| `@change` | |
+
+#### 示例
+
+```vue
+<FluentRadioButtons v-model="value" :items="options" />
+```
 
 ### FluentRepeatButton
 **重复按钮**
@@ -788,6 +877,33 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 | `@update:model-value` | |
 | `@change` | |
 
+### FluentToggleSplitButton
+**切换分割按钮**
+
+#### Props
+
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `model-value` | Boolean |  | `false` |  |
+| `label` | String |  | `''` |  |
+| `icon` | String |  | `''` |  |
+| `items` | Array |  | `() => []` |  |
+| `disabled` | Boolean |  | `false` |  |
+
+#### Events
+
+| 事件名 | 说明 |
+|---|---|
+| `@update:model-value` | |
+| `@change` | |
+| `@select` | |
+
+#### 示例
+
+```vue
+<FluentToggleSplitButton v-model="checked" label="Bold" :items="items" />
+```
+
 ### FluentRating
 **评分**
 
@@ -817,12 +933,15 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 ### FluentCard
 **卡片**
 
+默认继承 FluentTheme 的材质。可用材质名称或 MaterialConfig 对象单独设置卡片背景。
+
 #### Props
 
 | Prop | 类型 | 必填 | 默认值 | 说明 |
 |---|---|---|---|---|
 | `hoverable` | Boolean |  | `false` |  |
-| `material` | String |  | `'acrylic'` |  |
+| `material` | String \| Object |  | — | `solid`、`none`、`acrylic`、`mica`、`mica-alt`、`liquid-glass` 或 `MaterialConfig` 对象 |
+| `wallpaper` | String |  | `''` | 云母背景图片地址或 CSS 渐变 |
 
 #### Events
 
@@ -839,7 +958,7 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 #### 示例
 
 ```vue
-<FluentCard material="acrylic">任意卡片内容</FluentCard>
+<FluentCard :material="{ type: 'acrylic', blurAmount: 18, tintOpacity: 0.6 }">{{ title }}</FluentCard>
 ```
 
 ### FluentCol
@@ -1022,6 +1141,34 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 | 插槽名 | 说明 |
 |---|---|
 | `#default` | |
+
+### FluentTextBlock
+**文本块**
+
+#### Props
+
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `text` | String \| Number |  | `''` |  |
+| `size` | String |  | `'body'` |  |
+| `weight` | String |  | `'regular'` |  |
+| `color` | String |  | `''` |  |
+| `align` | String |  | `'left'` |  |
+| `wrap` | Boolean |  | `false` |  |
+| `selectable` | Boolean |  | `false` |  |
+| `max-lines` | Number |  | `0` |  |
+
+#### Slots
+
+| 插槽名 | 说明 |
+|---|---|
+| `#default` | |
+
+#### 示例
+
+```vue
+<FluentTextBlock>{{ title }}</FluentTextBlock>
+```
 
 ### FluentTabs
 **标签页**
@@ -1411,6 +1558,68 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 | `#trigger` | |
 | `#default` | |
 | `#footer` | |
+
+### FluentMenuFlyout
+**弹出菜单**
+
+#### Props
+
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `model-value` | Boolean |  | `undefined` |  |
+| `items` | Array | ✓ | — |  |
+| `placement` | String |  | `'bottom-start'` |  |
+
+#### Events
+
+| 事件名 | 说明 |
+|---|---|
+| `@update:model-value` | |
+| `@select` | |
+| `@open` | |
+| `@close` | |
+
+#### Slots
+
+| 插槽名 | 说明 |
+|---|---|
+| `#trigger` | |
+
+#### 示例
+
+```vue
+<FluentMenuFlyout :items="items" @select="onSelect"><template #trigger><FluentButton>Menu</FluentButton></template></FluentMenuFlyout>
+```
+
+### FluentCommandBarFlyout
+**命令栏弹出面板**
+
+#### Props
+
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `commands` | Array | ✓ | — |  |
+| `placement` | String |  | `'bottom-end'` |  |
+
+#### Events
+
+| 事件名 | 说明 |
+|---|---|
+| `@command` | |
+| `@open` | |
+| `@close` | |
+
+#### Slots
+
+| 插槽名 | 说明 |
+|---|---|
+| `#trigger` | |
+
+#### 示例
+
+```vue
+<FluentCommandBarFlyout :commands="commands" @command="onCommand"><template #trigger><FluentButton>Commands</FluentButton></template></FluentCommandBarFlyout>
+```
 
 ## 导航
 
@@ -2012,24 +2221,129 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 | `@load` | |
 | `@error` | |
 
-### FluentLiquidGlass
-**液态玻璃**
+### FluentAcrylic
+**亚克力**
+
+适合浮层和菜单。实时模糊背后的内容，再调整亮度、叠加着色与细微噪点。系统要求减少透明度或不支持背景滤镜时改用纯色。
 
 #### Props
 
 | Prop | 类型 | 必填 | 默认值 | 说明 |
 |---|---|---|---|---|
-| `variant` | String |  | `'light'` |  |
-| `blur` | Number |  | `20` |  |
-| `opacity` | Number |  | `0.7` |  |
-| `animated` | Boolean |  | `true` |  |
-| `accent-color` | String |  | `'#0078d4'` |  |
+| `theme` | String |  | — | 继承主题，或指定 system、light、dark |
+| `blur-amount` | Number |  | — | 背景模糊半径，默认 30px |
+| `saturate` | Number |  | — | 饱和度倍率，1 为原色 |
+| `tint-color` | String |  | — | 着色层颜色，默认随主题变化 |
+| `tint-opacity` | Number |  | — | 着色不透明度，范围 0–1 |
+| `luminosity-color` | String |  | — | 亮度层颜色，默认随主题变化 |
+| `luminosity-opacity` | Number |  | — | 亮度层强度，范围 0–1，默认 0.35 |
+| `noise-opacity` | Number |  | — | 噪点强度，默认 0.06，设为 0 关闭 |
+| `fallback-color` | String |  | — | 回退时使用的不透明颜色 |
+| `radius` | String |  | — | CSS 圆角半径 |
 
 #### Slots
 
 | 插槽名 | 说明 |
 |---|---|
 | `#default` | |
+
+#### 示例
+
+```vue
+<FluentAcrylic :blur-amount="24" :tint-opacity="0.55" radius="8px">{{ title }}</FluentAcrylic>
+```
+
+### FluentMica
+**云母**
+
+用于应用窗口的不透明底层。只模糊应用壁纸，不采样后方控件。默认跟随窗口焦点，失焦时改用纯色。
+
+#### Props
+
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `variant` | String |  | `'base'` | 标准云母或对比度更高的云母 Alt 可选值: `base`, `alt` |
+| `theme` | String |  | — | 继承主题，或指定 system、light、dark |
+| `wallpaper` | String |  | — | 云母背景图片地址或 CSS 渐变 |
+| `active` | Boolean |  | `undefined` | 窗口是否激活；省略时自动跟随焦点 |
+| `blur-amount` | Number |  | — | 壁纸模糊半径，默认 32px |
+| `saturate` | Number |  | — | 饱和度倍率，1 为原色 |
+| `tint-color` | String |  | — | 着色层颜色，默认随主题变化 |
+| `tint-opacity` | Number |  | — | 着色不透明度，范围 0–1 |
+| `fallback-color` | String |  | — | 回退时使用的不透明颜色 |
+| `radius` | String |  | — | CSS 圆角半径 |
+
+#### Slots
+
+| 插槽名 | 说明 |
+|---|---|
+| `#default` | |
+
+#### 示例
+
+```vue
+<FluentMica variant="alt" wallpaper="/images/wallpaper.webp" radius="12px">{{ title }}</FluentMica>
+```
+
+### FluentLiquidGlass
+**液态玻璃**
+
+折射只作用于背景，前景内容保持清晰。浏览器支持背景模糊但不支持 SVG 位移时保留模糊；系统要求减少透明度时改用纯色。
+
+#### Props
+
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `variant` | String |  | `'light'` | 玻璃着色样式 可选值: `light`, `dark`, `colored`, `accent`, `clear` |
+| `blur` | Number |  | `3` | 背景模糊半径，单位为 px |
+| `opacity` | Number |  | — | 着色不透明度，默认由 variant 决定 |
+| `animated` | Boolean |  | `true` | 启用悬停和按下动画 |
+| `accent-color` | String |  | `'var(--accent, #0078d4)'` | `accent` 变体使用的颜色 |
+| `noise` | Boolean |  | `true` | 叠加细微颗粒 |
+| `dispersion` | Boolean |  | `true` | 折射时分离颜色通道 |
+| `refraction` | Boolean |  | `true` | 启用背景边缘折射 |
+| `refraction-strength` | Number |  | `16` | 边缘最大位移，单位为 px |
+| `dispersion-strength` | Number |  | `0.5` | 折射时的色散强度，范围为 0–1 |
+| `pointer-tracking` | Boolean |  | `true` | 高光跟随指针 |
+| `radius` | String |  | `''` | CSS 圆角半径 |
+
+#### Slots
+
+| 插槽名 | 说明 |
+|---|---|
+| `#default` | |
+
+#### 示例
+
+```vue
+<FluentLiquidGlass variant="clear" radius="24px" :blur="2" :refraction-strength="16" :dispersion-strength="0.5">{{ title }}</FluentLiquidGlass>
+```
+
+### FluentMaterialBackdrop
+**材质背景**
+
+默认继承 FluentTheme 的主题和材质。云母使用应用提供的图片或 CSS 渐变；亚克力和液态玻璃采样背后的内容。
+
+#### Props
+
+| Prop | 类型 | 必填 | 默认值 | 说明 |
+|---|---|---|---|---|
+| `material` | String \| Object |  | — | `solid`、`none`、`acrylic`、`mica`、`mica-alt`、`liquid-glass` 或 `MaterialConfig` 对象 |
+| `theme` | String |  | `''` | 继承主题，或指定 system、light、dark |
+| `wallpaper` | String |  | `''` | 云母背景图片地址或 CSS 渐变 |
+| `radius` | String |  | `''` | CSS 圆角半径 |
+
+#### Slots
+
+| 插槽名 | 说明 |
+|---|---|
+| `#default` | |
+
+#### 示例
+
+```vue
+<FluentMaterialBackdrop material="mica" wallpaper="/images/wallpaper.webp" radius="12px">{{ title }}</FluentMaterialBackdrop>
+```
 
 ### FluentMediaPlayer
 **媒体播放器**
@@ -2394,12 +2708,15 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 ### FluentTheme
 **主题**
 
+为后代组件提供主题、材质和日期显示语言。主题可设为 system、light 或 dark。
+
 #### Props
 
 | Prop | 类型 | 必填 | 默认值 | 说明 |
 |---|---|---|---|---|
-| `theme` | String |  | `'system'` |  |
-| `material` | String |  | `'acrylic'` |  |
+| `theme` | String |  | `'system'` | 继承主题，或指定 system、light、dark |
+| `material` | String \| Object |  | `'acrylic'` | `solid`、`none`、`acrylic`、`mica`、`mica-alt`、`liquid-glass` 或 `MaterialConfig` 对象 |
+| `wallpaper` | String |  | `''` | 云母背景图片地址或 CSS 渐变 |
 | `accent-color` | String |  | `''` |  |
 | `locale` | String |  | `'zh-CN'` |  |
 
@@ -2407,8 +2724,8 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 
 | 事件名 | 说明 |
 |---|---|
-| `@theme-change` | |
-| `@material-change` | |
+| `@theme-change` | 当前生效的主题：`light` 或 `dark` |
+| `@material-change` | 新的材质名称或配置对象 |
 
 #### Slots
 
@@ -2419,7 +2736,7 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 #### 示例
 
 ```vue
-<FluentTheme theme="system" material="acrylic"><App /></FluentTheme>
+<FluentTheme theme="system" material="acrylic" locale="en-US"><App /></FluentTheme>
 ```
 
 ## 其他
@@ -2443,25 +2760,6 @@ Vue 3 Fluent Design 组件库完整 API 文档。包含所有公开组件的 Pro
 | `#example` | |
 | `#default` | |
 | `#options` | |
-
-### FluentGrid
-**网格布局**
-
-#### Props
-
-| Prop | 类型 | 必填 | 默认值 | 说明 |
-|---|---|---|---|---|
-| `columns` | Number \| String |  | `1` |  |
-| `rows` | Number \| String |  | `'auto'` |  |
-| `column-spacing` | Number |  | `0` |  |
-| `row-spacing` | Number |  | `0` |  |
-| `padding` | String \| Number |  | `0` |  |
-
-#### Slots
-
-| 插槽名 | 说明 |
-|---|---|
-| `#default` | |
 
 ### FluentAppBarButton
 **应用栏按钮**

@@ -3,21 +3,21 @@
     <div @click="toggle">
       <slot name="trigger"></slot>
     </div>
-    
+
     <Teleport to="body">
       <Transition name="flyout">
         <div v-if="isOpen" class="fluent-command-bar-flyout-overlay" @click.self="close">
-          <div 
-            ref="flyoutRef"
+          <AcrylicFlyout
             class="fluent-command-bar-flyout"
-            :style="flyoutStyle"
+            :target="wrapperRef" :placement="placement.includes('-') ? placement : placement + '-start'" :offset="4"
+            @dismiss="close"
           >
             <div class="flyout-commands">
               <template v-for="(command, index) in commands" :key="index">
                 <div v-if="command.type === 'separator'" class="command-separator"></div>
                 <button
                   v-else
-                  class="command-item"
+                  type="button" class="command-item"
                   :class="{ 'is-disabled': command.disabled }"
                   :disabled="command.disabled"
                   @click="onCommandClick(command)"
@@ -27,7 +27,7 @@
                 </button>
               </template>
             </div>
-          </div>
+          </AcrylicFlyout>
         </div>
       </Transition>
     </Teleport>
@@ -35,10 +35,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref } from 'vue'
+import AcrylicFlyout from './AcrylicFlyout.vue'
 import FluentIcon from './FluentIcon.vue'
 
-const props = defineProps({
+defineProps({
   commands: { type: Array, required: true },
   placement: { type: String, default: 'bottom-end' }
 })
@@ -46,57 +47,17 @@ const props = defineProps({
 const emit = defineEmits(['command', 'open', 'close'])
 
 const wrapperRef = ref(null)
-const flyoutRef = ref(null)
 const isOpen = ref(false)
-const position = ref({ top: 0, left: 0 })
 
-const flyoutStyle = computed(() => ({
-  top: `${position.value.top}px`,
-  left: `${position.value.left}px`
-}))
-
-const toggle = () => {
-  isOpen.value = !isOpen.value
-  if (isOpen.value) {
-    emit('open')
-    nextTick(updatePosition)
-  } else {
-    emit('close')
-  }
+function toggle() {
+  if (isOpen.value) return close()
+  isOpen.value = true
+  emit('open')
 }
 
-const close = () => {
+function close() {
   isOpen.value = false
   emit('close')
-}
-
-const updatePosition = () => {
-  if (!wrapperRef.value || !flyoutRef.value) return
-  
-  const triggerRect = wrapperRef.value.getBoundingClientRect()
-  const flyoutRect = flyoutRef.value.getBoundingClientRect()
-  const gap = 4
-  
-  let top = 0
-  let left = 0
-  
-  if (props.placement.includes('bottom')) {
-    top = triggerRect.bottom + gap
-  } else {
-    top = triggerRect.top - flyoutRect.height - gap
-  }
-  
-  if (props.placement.includes('end')) {
-    left = triggerRect.right - flyoutRect.width
-  } else {
-    left = triggerRect.left
-  }
-  
-  // 确保不超出视口
-  top = Math.max(gap, Math.min(top, window.innerHeight - flyoutRect.height - gap))
-  left = Math.max(gap, Math.min(left, window.innerWidth - flyoutRect.width - gap))
-  
-  position.value = { top, left }
 }
 
 const onCommandClick = (command) => {
@@ -107,20 +68,6 @@ const onCommandClick = (command) => {
     command.click()
   }
 }
-
-const onKeyDown = (event) => {
-  if (event.key === 'Escape' && isOpen.value) {
-    close()
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('keydown', onKeyDown)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('keydown', onKeyDown)
-})
 </script>
 
 <style scoped>
@@ -135,13 +82,13 @@ onUnmounted(() => {
 }
 
 .fluent-command-bar-flyout {
-  position: absolute;
-  z-index: 1001;
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
-  min-width: 200px;
+  min-width: min(200px, 100vw - 8px);
+  max-width: calc(100vw - 8px);
+}
+
+.flyout-commands {
+  max-height: calc(100vh - 10px);
+  overflow: auto;
   padding: 4px 0;
 }
 

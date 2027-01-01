@@ -71,6 +71,24 @@ a:hover {
   color: var(--accent-dark);
 }
 
+/* Date and time pickers are teleported to body. Anchor motion to the trigger. */
+.fluent-picker-leave-active { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fluent-picker-enter-active,
+  .fluent-picker-leave-active {
+    transition: opacity var(--duration-fast) ease, transform var(--duration-normal) var(--ease-standard);
+  }
+  .fluent-picker-leave-active {
+    transition-duration: var(--duration-fast);
+    transition-timing-function: ease-in;
+  }
+  .fluent-picker-enter-from,
+  .fluent-picker-leave-to {
+    opacity: 0;
+    transform: translateY(var(--picker-offset, 0px)) scale(.96);
+  }
+}
+
 /* Shared route transitions */
 .page-forward-enter-active { transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 .page-forward-leave-active { transition: all 0.28s cubic-bezier(0.55, 0, 1, 0.45); }
@@ -92,7 +110,15 @@ img {
   -webkit-backdrop-filter: none !important;
 }
 
-.perf-no-blur .fluent-card,
+:is(.perf-no-blur, .perf-no-blur *):is(.mb-acrylic, .mb-liquid-glass, .mb-mica, .mb-mica-alt) > .mb-layers {
+  background: var(--material-fallback);
+}
+
+.perf-no-blur .mb-sample,
+:is(.perf-no-blur, .perf-no-blur *):is(.mb-acrylic, .mb-liquid-glass, .mb-mica, .mb-mica-alt) > .mb-layers > * {
+  display: none;
+}
+
 .perf-no-blur .list-selector-bar,
 .perf-no-blur .card-controls,
 .perf-no-blur .dock,

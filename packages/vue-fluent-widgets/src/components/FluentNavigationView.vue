@@ -43,20 +43,24 @@
                 <span class="menu-item-label">{{ item.label }}</span>
                 <span v-if="item.badge" class="menu-item-badge">{{ item.badge }}</span>
               </router-link>
-              <div v-if="item.children && expandedItems.includes(item.id)" class="menu-children">
-                <router-link
-                  v-for="child in item.children"
-                  :key="child.id"
-                  :to="child.to"
-                  class="menu-item menu-child-item"
-                  :class="{ 'is-selected': selectedItem === child.id, 'is-disabled': child.disabled }"
-                  :aria-disabled="child.disabled || undefined"
-                  @click="selectItem(child)"
-                >
-                  <FluentIcon v-if="child.icon" :icon="child.icon" :width="20" />
-                  <span class="menu-item-label">{{ child.label }}</span>
-                </router-link>
-              </div>
+              <Transition name="menu-expand" @before-leave="$event.inert = true">
+                <div v-if="item.children && expandedItems.includes(item.id)" class="menu-children">
+                  <div class="menu-children-list">
+                    <router-link
+                      v-for="child in item.children"
+                      :key="child.id"
+                      :to="child.to"
+                      class="menu-item menu-child-item"
+                      :class="{ 'is-selected': selectedItem === child.id, 'is-disabled': child.disabled }"
+                      :aria-disabled="child.disabled || undefined"
+                      @click="selectItem(child)"
+                    >
+                      <FluentIcon v-if="child.icon" :icon="child.icon" :width="20" />
+                      <span class="menu-item-label">{{ child.label }}</span>
+                    </router-link>
+                  </div>
+                </div>
+              </Transition>
             </div>
           </template>
         </div>
@@ -112,7 +116,7 @@ watch(() => route.path, (path) => {
   const item = findItemByPath(path)
   if (item) {
     selectedItem.value = item.id
-    if (item.parent) {
+    if (item.parent && !expandedItems.value.includes(item.parent)) {
       expandedItems.value = [...expandedItems.value, item.parent]
     }
   }
@@ -149,22 +153,17 @@ const toggleItemExpand = (itemId) => {
 }
 
 .navigation-view-pane {
-  flex: 0 0 280px;
+  flex: none;
+  min-width: 0;
   width: 280px;
   background: var(--bg-card);
   border-right: 1px solid var(--border-strong);
   display: flex;
   flex-direction: column;
-  transition: width 0.2s ease;
 }
 
 .fluent-navigation-view.is-compact .navigation-view-pane {
-  flex-basis: 48px;
   width: 48px;
-}
-
-.fluent-navigation-view.is-expanded .navigation-view-pane {
-  width: 280px;
 }
 
 .pane-header {
@@ -286,13 +285,13 @@ const toggleItemExpand = (itemId) => {
 }
 
 .menu-child-item {
+  flex-shrink: 0;
   padding-left: 52px;
 }
 
 .menu-chevron {
   flex: 0 0 auto;
   margin-left: auto;
-  transition: transform var(--duration-fast) ease;
 }
 
 .menu-chevron.rotated {
@@ -316,8 +315,37 @@ const toggleItemExpand = (itemId) => {
 }
 
 .menu-children {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.menu-children-list {
+  min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navigation-view-pane {
+    transition: width var(--duration-normal) var(--ease-standard);
+  }
+
+  .menu-chevron {
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .menu-expand-enter-active,
+  .menu-expand-leave-active {
+    overflow: hidden;
+    transition: grid-template-rows var(--duration-normal) var(--ease-standard),
+                opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .menu-expand-enter-from,
+  .menu-expand-leave-to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
 }
 
 .pane-footer {

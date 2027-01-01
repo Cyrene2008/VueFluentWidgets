@@ -1,4 +1,4 @@
-import type { App, DefineComponent, Plugin } from 'vue'
+import type { App, DefineComponent, Plugin, PublicProps } from 'vue'
 
 export type FluentWidget = DefineComponent
 
@@ -14,8 +14,89 @@ export interface MaterialConfig {
   saturate?: number
   noiseOpacity?: number
   wallpaper?: string
+  active?: boolean
   fallbackColor?: string
+  refraction?: boolean
+  /** Maximum displacement at the edge, in CSS pixels. */
+  refractionStrength?: number
+  dispersion?: boolean
+  dispersionStrength?: number
+  pointerTracking?: boolean
 }
+
+export interface FluentMaterialBackdropProps {
+  material?: MaterialType | MaterialConfig
+  theme?: 'system' | 'light' | 'dark'
+  wallpaper?: string
+  radius?: string
+}
+
+interface MaterialSurfaceProps extends Pick<FluentMaterialBackdropProps, 'theme' | 'radius'>,
+  Pick<MaterialConfig, 'blurAmount' | 'saturate' | 'tintColor' | 'tintOpacity' | 'fallbackColor'> {}
+
+export interface FluentMicaProps extends MaterialSurfaceProps, Pick<MaterialConfig, 'wallpaper' | 'active'> {
+  variant?: 'base' | 'alt'
+}
+
+export interface FluentAcrylicProps extends MaterialSurfaceProps,
+  Pick<MaterialConfig, 'luminosityColor' | 'luminosityOpacity' | 'noiseOpacity'> {}
+
+export interface FluentLiquidGlassProps extends Pick<MaterialConfig,
+  'refraction' | 'refractionStrength' | 'dispersion' | 'dispersionStrength' | 'pointerTracking'> {
+  variant?: 'light' | 'dark' | 'clear' | 'colored' | 'accent'
+  blur?: number
+  opacity?: number
+  animated?: boolean
+  accentColor?: string
+  noise?: boolean
+  radius?: string
+}
+
+interface DateConstraints {
+  /** Inclusive bounds and model values use YYYY-MM-DD, without a time zone. */
+  min?: string
+  max?: string
+  disabled?: boolean
+  locale?: string
+}
+
+interface DateFieldProps extends DateConstraints {
+  modelValue?: string
+  label?: string
+  placeholder?: string
+  description?: string
+  error?: string
+}
+
+export interface FluentDatePickerProps extends DateFieldProps {
+  yearVisible?: boolean
+  monthVisible?: boolean
+  dayVisible?: boolean
+}
+
+export interface FluentCalendarDatePickerProps extends DateFieldProps {
+  /** 0 = Sunday, 1 = Monday, ..., 6 = Saturday. */
+  firstDayOfWeek?: number
+  isTodayHighlighted?: boolean
+}
+
+export interface FluentCalendarViewProps extends DateConstraints {
+  modelValue?: string | string[]
+  selectionMode?: 'none' | 'single' | 'multiple' | 'range'
+  firstDayOfWeek?: number
+  isTodayHighlighted?: boolean
+}
+
+type DateEvents<T> = { 'update:modelValue': (value: T) => void; change: (value: T) => void }
+
+type CalendarListeners<T> = {
+  onChange?: (value: T) => void
+  'onUpdate:modelValue'?: (value: T) => void
+}
+type CalendarProps = FluentCalendarViewProps & (
+  | ({ selectionMode?: 'single' | 'none' } & CalendarListeners<string>)
+  | ({ selectionMode: 'multiple' | 'range' } & CalendarListeners<string[]>)
+)
 
 export interface MaterialPreset {
   type: MaterialType
@@ -87,7 +168,7 @@ export interface FluentMediaPlayerExposed {
   resumeInternalAnimation(): void
 }
 
-export interface FluentMediaPlayerEmits {
+export type FluentMediaPlayerEmits = {
   play: () => void
   pause: () => void
   ended: () => void
@@ -99,6 +180,7 @@ export interface FluentMediaPlayerEmits {
   minimize: (state: FluentMediaPlayerState) => void
 }
 
+export declare const FluentAcrylic: DefineComponent<FluentAcrylicProps>
 export declare const FluentAnimatedIcon: FluentWidget
 export declare const FluentAppBarButton: FluentWidget
 export declare const FluentAppBarSeparator: FluentWidget
@@ -107,10 +189,16 @@ export declare const FluentAutoSuggestBox: FluentWidget
 export declare const FluentBackToTop: FluentWidget
 export declare const FluentBreadcrumbBar: FluentWidget
 export declare const FluentButton: FluentWidget
-export declare const FluentCalendarDatePicker: FluentWidget
-export declare const FluentCalendarView: FluentWidget
+export declare const FluentCalendarDatePicker: DefineComponent<FluentCalendarDatePickerProps, {}, {}, {}, {}, {}, {}, DateEvents<string>>
+// Vue's default optional-prop mapping flattens the mode/listener union.
+type CalendarBase = DefineComponent<FluentCalendarViewProps, {}, {}, {}, {}, {}, {}, DateEvents<string | string[]>>
+export declare const FluentCalendarView: Pick<CalendarBase, keyof CalendarBase> & {
+  new (): Omit<InstanceType<CalendarBase>, '$props'> & { $props: CalendarProps & PublicProps }
+}
 export declare const FluentCanvas: FluentWidget
-export declare const FluentCard: FluentWidget
+export declare const FluentCard: DefineComponent<Pick<FluentMaterialBackdropProps, 'material' | 'wallpaper'> & {
+  hoverable?: boolean
+}, {}, {}, {}, {}, {}, {}, { click: (event: MouseEvent) => void }>
 export declare const FluentCheckBox: FluentWidget
 export declare const FluentCol: FluentWidget
 export declare const FluentColorPicker: FluentWidget
@@ -119,7 +207,7 @@ export declare const FluentCommandBar: FluentWidget
 export declare const FluentCommandBarFlyout: FluentWidget
 export declare const FluentContentDialog: FluentWidget
 export declare const FluentControlExample: FluentWidget
-export declare const FluentDatePicker: FluentWidget
+export declare const FluentDatePicker: DefineComponent<FluentDatePickerProps, {}, {}, {}, {}, {}, {}, DateEvents<string>>
 export declare const FluentDataGrid: FluentWidget
 export declare const FluentDescriptions: FluentWidget
 export declare const FluentDivider: FluentWidget
@@ -143,14 +231,15 @@ export declare const FluentInput: FluentWidget
 export declare const FluentItemsRepeater: FluentWidget
 export declare const FluentItemsView: FluentWidget
 export declare const FluentListBox: FluentWidget
-export declare const FluentLiquidGlass: FluentWidget
+export declare const FluentLiquidGlass: DefineComponent<FluentLiquidGlassProps>
 export declare const FluentListView: FluentWidget
-export declare const FluentMaterialBackdrop: FluentWidget
+export declare const FluentMaterialBackdrop: DefineComponent<FluentMaterialBackdropProps>
 export declare const FluentMediaPlayer: DefineComponent<FluentMediaPlayerProps, {}, {}, {}, {}, {}, {}, FluentMediaPlayerEmits> & {
   new (): FluentMediaPlayerExposed
 }
 export declare const FluentMediaPlayerElement: FluentWidget
 export declare const FluentMenuBar: FluentWidget
+export declare const FluentMica: DefineComponent<FluentMicaProps>
 export declare const FluentMenuFlyout: FluentWidget
 export declare const FluentModal: FluentWidget
 export declare const FluentNavigationView: FluentWidget
@@ -196,7 +285,13 @@ export declare const FluentTabs: FluentWidget
 export declare const FluentTeachingTip: FluentWidget
 export declare const FluentTextBox: FluentWidget
 export declare const FluentTextBlock: FluentWidget
-export declare const FluentTheme: FluentWidget
+export declare const FluentTheme: DefineComponent<Omit<FluentMaterialBackdropProps, 'radius'> & {
+  accentColor?: string
+  locale?: string
+}, {}, {}, {}, {}, {}, {}, {
+  'theme-change': (theme: 'light' | 'dark') => void
+  'material-change': (material: MaterialType | MaterialConfig) => void
+}>
 export declare const FluentThemeWrapper: FluentWidget
 export declare const FluentTimePicker: FluentWidget
 export declare const FluentTimeline: FluentWidget
@@ -218,7 +313,8 @@ export declare const MaterialPresets: Record<MaterialType, MaterialPreset> & {
 }
 export declare function getMaterialStyles(
   material: MaterialType | MaterialConfig,
-  theme?: 'light' | 'dark'
+  theme?: 'light' | 'dark',
+  backdropSupported?: boolean
 ): Record<string, string>
 export declare function getMaterialClass(material: MaterialType | MaterialConfig): string
 export declare function getNoiseDataUri(): string
@@ -229,6 +325,7 @@ export declare const install: (app: App) => void
 
 declare module 'vue' {
   interface GlobalComponents {
+    FluentAcrylic: typeof FluentAcrylic
     FluentAnimatedIcon: typeof FluentAnimatedIcon
     FluentAppBarButton: typeof FluentAppBarButton
     FluentAppBarSeparator: typeof FluentAppBarSeparator
@@ -279,6 +376,7 @@ declare module 'vue' {
     FluentMediaPlayer: typeof FluentMediaPlayer
     FluentMediaPlayerElement: typeof FluentMediaPlayerElement
     FluentMenuBar: typeof FluentMenuBar
+    FluentMica: typeof FluentMica
     FluentMenuFlyout: typeof FluentMenuFlyout
     FluentModal: typeof FluentModal
     FluentNavigationView: typeof FluentNavigationView

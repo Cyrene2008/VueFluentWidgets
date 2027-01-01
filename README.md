@@ -97,6 +97,56 @@ import { FluentButton, FluentMediaPlayer } from 'vue-fluent-widgets'
 
 `theme` 支持 `system`、`light` 和 `dark`。FluentTheme 默认材质为 `acrylic`。
 
+## 日期选择
+
+三个组件都用 `YYYY-MM-DD` 表示日期，`min`、`max` 包含边界。可以单独设置一侧。日期格式和字段排列取决于 `locale`，默认继承 `FluentTheme`。无效日期或越界值不会自动写回。
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import { FluentDatePicker, FluentCalendarDatePicker, FluentCalendarView } from 'vue-fluent-widgets'
+
+const date = ref('2024-01-31')
+const range = ref([])
+</script>
+
+<template>
+  <FluentDatePicker v-model="date" label="日期" min="2024-01-01" />
+  <FluentCalendarDatePicker v-model="date" :first-day-of-week="1" />
+  <FluentCalendarView v-model="range" selection-mode="range" />
+</template>
+```
+
+- `FluentDatePicker` 按列滚动，左右键换列，上下键调整。按 Enter 或点击对勾才提交；Esc、取消或点外部会放弃修改。用 `year-visible`、`month-visible`、`day-visible` 隐藏字段，绑定值仍是完整日期。
+- `FluentCalendarDatePicker` 点击日期即提交，再次选择同一天会清空为 `''`。点击日历标题或按 Ctrl + ↑ 切换到月份、年份选择，Ctrl + ↓ 返回下一级。方向键移动，Page Up / Page Down 翻页。
+- `FluentCalendarView` 是常驻日历。`selection-mode="none"` 时仅浏览，不修改绑定值；默认的 `single` 模式绑定字符串，再次点击已选日期可清空。`multiple` 和 `range` 绑定字符串数组。区间第一次选择返回一个起点，第二次返回按日期排序的两个端点。
+- 两种日历都支持 `first-day-of-week`（星期日为 0，星期六为 6）。设置 `:is-today-highlighted="false"` 可关闭今天的高亮，不影响选择。
+
+## 材质与液态玻璃
+
+```vue
+<FluentTheme theme="system" material="none">
+  <FluentMica variant="alt" wallpaper="/images/wallpaper.webp" radius="12px">
+    窗口背景
+  </FluentMica>
+  <FluentAcrylic :blur-amount="18" :tint-opacity="0.6" radius="8px">
+    浮动工具栏
+  </FluentAcrylic>
+  <FluentLiquidGlass variant="clear" radius="24px" :blur="2"
+    :refraction-strength="16" :dispersion-strength="0.5">
+    液态玻璃
+  </FluentLiquidGlass>
+</FluentTheme>
+```
+
+`FluentMica` 是不透明的窗口底层。它只模糊应用提供的图片或 CSS 渐变，不读取桌面壁纸。默认跟随窗口焦点，失焦时显示纯色；也可绑定 `active` 手动控制。将 `variant` 从 `base` 改为 `alt`，壁纸颜色会更明显。
+
+`FluentAcrylic` 实时模糊背后的内容，再叠加亮度、着色和噪点。可分别调整 `luminosity-opacity`、`tint-opacity` 和 `noise-opacity`。日期选择器、Flyout、Popup、菜单和命令栏的弹层已使用亚克力。不支持背景模糊时使用 `fallback-color`。
+
+`FluentCard` 和 `FluentMaterialBackdrop` 默认继承 `FluentTheme` 的材质。可传 `solid`、`none`、`acrylic`、`mica`、`mica-alt`、`liquid-glass` 或 `MaterialConfig` 对象，例如 `<FluentCard :material="{ type: 'acrylic', blurAmount: 18 }" />`。
+
+液态玻璃通过 SVG 位移贴图折射背景，中心保持平直，前景文字不参加滤镜。可分别关闭 `refraction`、`dispersion`、`pointer-tracking`。折射需要浏览器支持 SVG 背景滤镜；缺少位移能力时保留模糊。系统要求减少透明度或强制颜色时使用纯色，减少动态效果时关闭指针高光和悬浮动画。
+
 ## 媒体播放器
 
 `FluentMediaPlayer` 根据扩展名自动识别音频和视频，也可以通过 `type="audio|video"` 指定。视频支持循环、倍速、音量、画中画、全屏与触屏操作；音频支持自定义封面、标题和作者。
@@ -151,6 +201,10 @@ node scripts/dev.js
 2. 检查组件库构建产物（`dist`）是否存在，缺失时自动执行构建
 3. 检查 `demo` 依赖是否安装，缺失时自动执行 `bun install`
 4. 启动 Demo 开发服务器
+
+运行 `bun run test` 检查日期逻辑、玻璃位移贴图、材质降级和服务端渲染。修改组件 API 后，运行 `bun run docs:generate` 同步演示站数据和中英文手册，或用 `bun run docs:check` 检查过期、重复和遗漏的组件。
+
+运行 `bun run test:browser` 构建组件库，并在本机浏览器中检查日期交互、嵌套弹层和材质渲染。Windows 默认使用 Edge，其他平台默认使用 Chrome；可设置环境变量 `BROWSER_CHANNEL` 指定已安装的 `msedge` 或 `chrome`。此检查不需要启动示例站。
 
 ## ⚖️ 许可证与署名
 

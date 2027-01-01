@@ -3,8 +3,8 @@
  *
  * 对齐 WinUI 3 / Windows 11 材质模型（Mica、Mica Alt、Acrylic、Liquid Glass）：
  * - Acrylic：tint 层 + luminosity 层 + blur + 噪点纹理，不支持 backdrop-filter 时回退为纯色
- * - Mica：采样"壁纸"着色层（Web 中用 wallpaper 图片或渐变模拟桌面壁纸），无模糊
- * - Liquid Glass：折射层 + 边缘色散 + 动态高光 + 噪点（近似 WinUI 液态玻璃）
+ * - Mica：用应用壁纸或渐变模拟桌面壁纸，只模糊壁纸本身，不采样背后内容
+ * - Liquid Glass：额外的 Web 玻璃材质，使用背景位移、色散和动态高光
  *
  * 使用方式：
  * 1. 全局设置：在 App.vue 中使用 <FluentTheme material="acrylic">
@@ -32,8 +32,16 @@ export interface MaterialConfig {
   noiseOpacity?: number
   /** 壁纸地址（Mica 用；不传则使用全局 --mica-wallpaper 或渐变模拟） */
   wallpaper?: string
+  /** Mica 窗口激活状态；省略时跟随窗口焦点 */
+  active?: boolean
   /** backdrop-filter 不可用时的回退纯色（默认取主题背景） */
   fallbackColor?: string
+  refraction?: boolean
+  /** 最大边缘偏移，单位为 CSS 像素 */
+  refractionStrength?: number
+  dispersion?: boolean
+  dispersionStrength?: number
+  pointerTracking?: boolean
 }
 
 // 内置噪点纹理（SVG feTurbulence，WinUI Acrylic 的 grain 噪声等效物）
@@ -52,12 +60,12 @@ let backdropSupportCache: boolean | null = null
 export function supportsBackdropFilter(): boolean {
   if (backdropSupportCache !== null) return backdropSupportCache
   if (typeof window === 'undefined') return false
-  const style = getComputedStyle(document.documentElement)
-  backdropSupportCache = typeof style.backdropFilter === 'string' || typeof (style as any).webkitBackdropFilter === 'string'
+  backdropSupportCache = !!(window.CSS?.supports('backdrop-filter', 'blur(1px)') ||
+    window.CSS?.supports('-webkit-backdrop-filter', 'blur(1px)'))
   return backdropSupportCache
 }
 
-// 预设材质（分主题，对齐 WinUI 官方建议值）
+// Web 材质预设；降低叠色强度，为壁纸和实时背景保留色彩。
 export interface MaterialPreset {
   type: MaterialType
   tintColor: string
@@ -76,7 +84,7 @@ export const MaterialPresets: Record<MaterialType, MaterialPreset> & {
 } = {
   solid: {
     type: 'solid',
-    tintColor: 'transparent',
+    tintColor: 'var(--bg-card-solid, #fff)',
     tintOpacity: 1,
     luminosityColor: 'transparent',
     luminosityOpacity: 0,
@@ -88,9 +96,9 @@ export const MaterialPresets: Record<MaterialType, MaterialPreset> & {
   acrylic: {
     type: 'acrylic',
     tintColor: '#fcfcfc',
-    tintOpacity: 0.8,
+    tintOpacity: 0.6,
     luminosityColor: '#fcfcfc',
-    luminosityOpacity: 0.65,
+    luminosityOpacity: 0.35,
     blurAmount: 30,
     saturate: 1.4,
     noiseOpacity: 0.06,
@@ -99,35 +107,35 @@ export const MaterialPresets: Record<MaterialType, MaterialPreset> & {
   mica: {
     type: 'mica',
     tintColor: '#f3f3f3',
-    tintOpacity: 0.9,
+    tintOpacity: 0.84,
     luminosityColor: 'transparent',
     luminosityOpacity: 0,
-    blurAmount: 0,
-    saturate: 1,
+    blurAmount: 32,
+    saturate: 1.2,
     noiseOpacity: 0,
     fallbackColor: '#f3f3f3'
   },
   'mica-alt': {
     type: 'mica-alt',
     tintColor: '#ececec',
-    tintOpacity: 0.92,
+    tintOpacity: 0.72,
     luminosityColor: 'transparent',
     luminosityOpacity: 0,
-    blurAmount: 0,
-    saturate: 1,
+    blurAmount: 32,
+    saturate: 1.2,
     noiseOpacity: 0,
     fallbackColor: '#ececec'
   },
   'liquid-glass': {
     type: 'liquid-glass',
     tintColor: '#ffffff',
-    tintOpacity: 0.5,
+    tintOpacity: 0.24,
     luminosityColor: '#ffffff',
-    luminosityOpacity: 0.28,
-    blurAmount: 24,
-    saturate: 1.8,
+    luminosityOpacity: 0.08,
+    blurAmount: 3,
+    saturate: 1.35,
     noiseOpacity: 0.05,
-    fallbackColor: 'rgba(255, 255, 255, 0.75)'
+    fallbackColor: '#fafafa'
   },
   none: {
     type: 'none',
@@ -151,69 +159,76 @@ export const MaterialPresets: Record<MaterialType, MaterialPreset> & {
     'mica-alt': { tintColor: '#ececec', fallbackColor: '#ececec' }
   },
   dark: {
+    solid: { tintColor: 'var(--bg-card-solid, #2b2b2b)', fallbackColor: '#2b2b2b' },
     acrylic: {
       tintColor: '#2c2c2c',
       luminosityColor: '#1c1c1c',
-      tintOpacity: 0.85,
-      luminosityOpacity: 0.5,
+      tintOpacity: 0.66,
+      luminosityOpacity: 0.35,
       fallbackColor: '#202020'
     },
-    mica: { tintColor: '#202020', fallbackColor: '#202020' },
-    'mica-alt': { tintColor: '#2b2b2b', fallbackColor: '#2b2b2b' },
+    mica: { tintColor: '#202020', tintOpacity: 0.88, fallbackColor: '#202020' },
+    'mica-alt': { tintColor: '#2b2b2b', tintOpacity: 0.78, fallbackColor: '#2b2b2b' },
     'liquid-glass': {
       tintColor: '#1f1f1f',
-      tintOpacity: 0.6,
+      tintOpacity: 0.38,
       luminosityColor: '#141414',
-      luminosityOpacity: 0.3,
-      fallbackColor: 'rgba(32, 32, 32, 0.8)'
+      luminosityOpacity: 0.12,
+      fallbackColor: '#202020'
     }
   }
 }
 
-function resolveConfig(material: MaterialType | MaterialConfig, theme: 'light' | 'dark' = 'light'): MaterialPreset {
-  const base: MaterialPreset =
-    typeof material === 'string'
-      ? { ...MaterialPresets[material] || MaterialPresets.solid }
-      : {
-          ...(MaterialPresets[material.type] || MaterialPresets.solid),
-          ...material
-        }
-
-  const themeOverride = typeof material === 'string' ? MaterialPresets[theme][material] : undefined
-  if (themeOverride) {
-    Object.assign(base, themeOverride)
-    base.type = typeof material === 'string' ? material : material.type
-  }
-  return base
+function resolveConfig(material: MaterialType | MaterialConfig, theme: 'light' | 'dark'): MaterialPreset & MaterialConfig {
+  // Optional props from the standalone components must not erase theme defaults.
+  const overrides = typeof material === 'string' ? {} : Object.fromEntries(
+    Object.entries(material).filter(([, value]) => value != null && value !== '' &&
+      (typeof value !== 'number' || Number.isFinite(value)))
+  )
+  const type = typeof material === 'string' ? material : material.type
+  const base = MaterialPresets[type]?.type ? MaterialPresets[type] : MaterialPresets.solid
+  return { ...base, ...MaterialPresets[theme]?.[base.type], ...overrides, type: base.type }
 }
+
+export function wallpaperImage(value: string): string {
+  const image = value.trim()
+  if (/^(?:url|var|(?:repeating-)?(?:linear|radial|conic)-gradient|image-set)\(/i.test(image) || image === 'none') return image
+  return `url(${JSON.stringify(image)})`
+}
+
+const opacity = (value: number) => String(Math.min(1, Math.max(0, value)))
 
 // 生成材质 CSS 变量
 export function getMaterialStyles(
   material: MaterialType | MaterialConfig,
-  theme: 'light' | 'dark' = 'light'
+  theme: 'light' | 'dark' = 'light',
+  backdropSupported = supportsBackdropFilter()
 ): Record<string, string> {
   const config = resolveConfig(material, theme)
-  const useFallback = config.type !== 'none' && !supportsBackdropFilter()
+  const useFallback = ((config.type === 'acrylic' || config.type === 'liquid-glass') && !backdropSupported)
+    || ((config.type === 'mica' || config.type === 'mica-alt') && config.active === false)
 
   const styles: Record<string, string> = {
     '--material-type': config.type,
     '--material-tint-color': config.tintColor,
-    '--material-tint-opacity': String(config.tintOpacity ?? 1),
+    '--material-tint-opacity': opacity(config.tintOpacity),
     '--material-luminosity-color': config.luminosityColor || 'transparent',
-    '--material-luminosity-opacity': String(config.luminosityOpacity ?? 0),
-    '--material-blur': `${config.blurAmount ?? 0}px`,
-    '--material-saturate': String(config.saturate ?? 1),
-    '--material-noise-opacity': String(config.noiseOpacity ?? 0),
+    '--material-luminosity-opacity': opacity(config.luminosityOpacity),
+    '--material-blur': `${Math.max(0, config.blurAmount)}px`,
+    '--material-saturate': String(Math.max(0, config.saturate)),
+    '--material-fallback': config.fallbackColor,
+    '--material-noise-opacity': opacity(config.noiseOpacity),
     '--material-noise': getNoiseDataUri()
   }
+  if (config.wallpaper) styles['--mica-wallpaper'] = wallpaperImage(config.wallpaper)
 
-  // 降级：不支持 backdrop-filter 时用纯色回退（WinUI Acrylic fallback 行为）
+  // 纯色回退时不再绘制滤镜或半透明层。
   if (useFallback) {
     styles['--material-blur'] = '0px'
     styles['--material-tint-opacity'] = '1'
     styles['--material-luminosity-opacity'] = '0'
     styles['--material-noise-opacity'] = '0'
-    styles['--material-fallback'] = config.fallbackColor
+    styles['--material-tint-color'] = config.fallbackColor
   }
 
   return styles

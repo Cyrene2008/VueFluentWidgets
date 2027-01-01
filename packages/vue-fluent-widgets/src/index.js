@@ -1,3 +1,4 @@
+import FluentAcrylic from './components/FluentAcrylic.vue'
 import FluentAnimatedIcon from './components/FluentAnimatedIcon.vue'
 import FluentAppBarButton from './components/FluentAppBarButton.vue'
 import FluentAppBarSeparator from './components/FluentAppBarSeparator.vue'
@@ -48,6 +49,7 @@ import FluentMaterialBackdrop from './components/FluentMaterialBackdrop.vue'
 import FluentMediaPlayer from './components/FluentMediaPlayer.vue'
 import FluentMediaPlayerElement from './components/FluentMediaPlayerElement.vue'
 import FluentMenuBar from './components/FluentMenuBar.vue'
+import FluentMica from './components/FluentMica.vue'
 import FluentMenuFlyout from './components/FluentMenuFlyout.vue'
 import FluentModal from './components/FluentModal.vue'
 import FluentNavigationView from './components/FluentNavigationView.vue'
@@ -116,6 +118,7 @@ import './styles/variables.css'
 import './styles/global.css'
 
 export {
+  FluentAcrylic,
   FluentAnimatedIcon,
   FluentAppBarButton,
   FluentAppBarSeparator,
@@ -166,6 +169,7 @@ export {
   FluentMediaPlayer,
   FluentMediaPlayerElement,
   FluentMenuBar,
+  FluentMica,
   FluentMenuFlyout,
   FluentModal,
   FluentNavigationView,
@@ -244,6 +248,7 @@ export const install = app => {
       )
     }
 
+    app.component('FluentAcrylic', FluentAcrylic)
     app.component('FluentAnimatedIcon', FluentAnimatedIcon)
     app.component('FluentAppBarButton', FluentAppBarButton)
     app.component('FluentAppBarSeparator', FluentAppBarSeparator)
@@ -293,7 +298,8 @@ export const install = app => {
     app.component('FluentMaterialBackdrop', FluentMaterialBackdrop)
     app.component('FluentMediaPlayer', FluentMediaPlayer)
     app.component('FluentMediaPlayerElement', FluentMediaPlayerElement)
-     app.component('FluentMenuBar', FluentMenuBar)
+    app.component('FluentMenuBar', FluentMenuBar)
+    app.component('FluentMica', FluentMica)
      app.component('FluentMenuFlyout', FluentMenuFlyout)
     app.component('FluentModal', FluentModal)
     app.component('FluentNavigationView', FluentNavigationView)

@@ -3,31 +3,33 @@
     <div @click="toggle">
       <slot name="trigger"></slot>
     </div>
-    
+
     <Teleport to="body">
       <Transition name="flyout">
         <div v-if="isOpen" class="fluent-menu-flyout-overlay" @click.self="close">
-          <div 
-            ref="flyoutRef"
+          <AcrylicFlyout
             class="fluent-menu-flyout"
-            :style="flyoutStyle"
+            :target="wrapperRef" :placement="placement" :offset="4"
+            @dismiss="close"
           >
-            <template v-for="(item, index) in items" :key="index">
-              <div v-if="item.type === 'separator'" class="menu-separator"></div>
-              <div v-else-if="item.type === 'header'" class="menu-header">{{ item.label }}</div>
-              <button
-                v-else
-                class="menu-item"
-                :class="{ 'is-disabled': item.disabled, 'is-danger': item.danger }"
-                :disabled="item.disabled"
-                @click="onItemClick(item)"
-              >
-                <FluentIcon v-if="item.icon" :icon="item.icon" :width="16" class="menu-item-icon" />
-                <span class="menu-item-label">{{ item.label }}</span>
-                <span v-if="item.shortcut" class="menu-item-shortcut">{{ item.shortcut }}</span>
-              </button>
-            </template>
-          </div>
+            <div class="flyout-commands">
+              <template v-for="(item, index) in items" :key="index">
+                <div v-if="item.type === 'separator'" class="menu-separator"></div>
+                <div v-else-if="item.type === 'header'" class="menu-header">{{ item.label }}</div>
+                <button
+                  v-else
+                  type="button" class="menu-item"
+                  :class="{ 'is-disabled': item.disabled, 'is-danger': item.danger }"
+                  :disabled="item.disabled"
+                  @click="onItemClick(item)"
+                >
+                  <FluentIcon v-if="item.icon" :icon="item.icon" :width="16" class="menu-item-icon" />
+                  <span class="menu-item-label">{{ item.label }}</span>
+                  <span v-if="item.shortcut" class="menu-item-shortcut">{{ item.shortcut }}</span>
+                </button>
+              </template>
+            </div>
+          </AcrylicFlyout>
         </div>
       </Transition>
     </Teleport>
@@ -35,7 +37,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, computed } from 'vue'
+import AcrylicFlyout from './AcrylicFlyout.vue'
 import FluentIcon from './FluentIcon.vue'
 
 const props = defineProps({
@@ -47,66 +50,20 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'select', 'open', 'close'])
 
 const wrapperRef = ref(null)
-const flyoutRef = ref(null)
 const localIsOpen = ref(false)
-const isOpen = computed({
-  get: () => props.modelValue ?? localIsOpen.value,
-  set: value => {
-    localIsOpen.value = value
-    emit('update:modelValue', value)
-  }
-})
-const position = ref({ top: 0, left: 0 })
+const isOpen = computed(() => props.modelValue ?? localIsOpen.value)
 
-const flyoutStyle = computed(() => ({
-  top: `${position.value.top}px`,
-  left: `${position.value.left}px`
-}))
-
-const toggle = () => {
-  isOpen.value = !isOpen.value
-  if (isOpen.value) {
-    emit('open')
-    nextTick(updatePosition)
-  } else {
-    emit('close')
-  }
+function toggle() {
+  if (isOpen.value) return close()
+  localIsOpen.value = true
+  emit('update:modelValue', true)
+  emit('open')
 }
 
-const close = () => {
-  isOpen.value = false
+function close() {
+  localIsOpen.value = false
+  emit('update:modelValue', false)
   emit('close')
-}
-
-const updatePosition = () => {
-  if (!wrapperRef.value || !flyoutRef.value) return
-  
-  const triggerRect = wrapperRef.value.getBoundingClientRect()
-  const flyoutRect = flyoutRef.value.getBoundingClientRect()
-  const gap = 4
-  
-  let top = 0
-  let left = 0
-  
-  if (props.placement.includes('bottom')) {
-    top = triggerRect.bottom + gap
-  } else {
-    top = triggerRect.top - flyoutRect.height - gap
-  }
-  
-  if (props.placement.includes('start')) {
-    left = triggerRect.left
-  } else if (props.placement.includes('end')) {
-    left = triggerRect.right - flyoutRect.width
-  } else {
-    left = triggerRect.left + (triggerRect.width - flyoutRect.width) / 2
-  }
-  
-  // 确保不超出视口
-  top = Math.max(gap, Math.min(top, window.innerHeight - flyoutRect.height - gap))
-  left = Math.max(gap, Math.min(left, window.innerWidth - flyoutRect.width - gap))
-  
-  position.value = { top, left }
 }
 
 const onItemClick = (item) => {
@@ -117,24 +74,6 @@ const onItemClick = (item) => {
     item.click()
   }
 }
-
-const onKeyDown = (event) => {
-  if (event.key === 'Escape' && isOpen.value) {
-    close()
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('keydown', onKeyDown)
-  window.addEventListener('resize', updatePosition)
-  window.addEventListener('scroll', updatePosition, true)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('keydown', onKeyDown)
-  window.removeEventListener('resize', updatePosition)
-  window.removeEventListener('scroll', updatePosition, true)
-})
 </script>
 
 <style scoped>
@@ -149,13 +88,13 @@ onUnmounted(() => {
 }
 
 .fluent-menu-flyout {
-  position: absolute;
-  z-index: 1001;
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
-  min-width: 200px;
+  min-width: min(200px, 100vw - 8px);
+  max-width: calc(100vw - 8px);
+}
+
+.flyout-commands {
+  max-height: calc(100vh - 10px);
+  overflow: auto;
   padding: 4px 0;
 }
 

@@ -1,17 +1,20 @@
 <template>
-  <div 
+  <div
     class="fluent-animated-icon"
     :class="{ 'is-animating': isAnimating }"
-    @mouseenter="onHover"
-    @mouseleave="onLeave"
-    @click="onClick"
+    :data-animation="animation"
+    :style="{ animationDuration: duration + 'ms' }"
+    @mouseenter="trigger === 'hover' && startAnimation()"
+    @click="trigger === 'click' && startAnimation()"
+    @animationend.self="finishAnimation"
   >
     <slot></slot>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useMedia } from '../utils/useMedia.js'
 
 const props = defineProps({
   animation: { type: String, default: 'bounce' },
@@ -22,46 +25,30 @@ const props = defineProps({
 const emit = defineEmits(['animation-start', 'animation-end'])
 
 const isAnimating = ref(false)
-let animationTimer = null
+const reducedMotion = useMedia('(prefers-reduced-motion: reduce)')
+const enabled = computed(() => !reducedMotion.value && Number.isFinite(props.duration) && props.duration > 0)
 
-const startAnimation = () => {
+function startAnimation() {
+  if (!enabled.value || isAnimating.value) return
   isAnimating.value = true
   emit('animation-start')
-  
-  if (animationTimer) clearTimeout(animationTimer)
-  animationTimer = setTimeout(() => {
-    isAnimating.value = false
-    emit('animation-end')
-  }, props.duration)
 }
 
-const onHover = () => {
-  if (props.trigger === 'hover') {
+function finishAnimation() {
+  if (!isAnimating.value) return
+  isAnimating.value = false
+  emit('animation-end')
+}
+
+onMounted(() => {
+  watch([() => props.trigger, () => props.duration, enabled], ([trigger, duration, canPlay], _, cleanup) => {
+    if (!canPlay) return finishAnimation()
+    if (trigger !== 'auto') return
     startAnimation()
-  }
-}
-
-const onLeave = () => {
-  // 可以添加鼠标离开时的逻辑
-}
-
-const onClick = () => {
-  if (props.trigger === 'click') {
-    startAnimation()
-  }
-}
-
-// 自动播放
-if (props.trigger === 'auto') {
-  const interval = setInterval(() => {
-    startAnimation()
-  }, props.duration * 3)
-  
-  // 组件卸载时清除定时器
-  onUnmounted(() => {
-    clearInterval(interval)
-  })
-}
+    const interval = setInterval(startAnimation, duration * 3)
+    cleanup(() => clearInterval(interval))
+  }, { immediate: true })
+})
 </script>
 
 <style scoped>
@@ -73,7 +60,21 @@ if (props.trigger === 'auto') {
 }
 
 .fluent-animated-icon.is-animating {
-  animation: bounce 0.3s ease;
+  animation-name: bounce;
+}
+
+.is-animating[data-animation="spin"],
+.is-animating[data-animation="rotate"] {
+  animation-name: spin;
+  animation-timing-function: linear;
+}
+
+.is-animating[data-animation="pulse"] {
+  animation-name: pulse;
+}
+
+.is-animating[data-animation="shake"] {
+  animation-name: shake;
 }
 
 @keyframes bounce {
@@ -83,5 +84,18 @@ if (props.trigger === 'auto') {
   50% {
     transform: scale(1.2);
   }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  50% { opacity: .45; transform: scale(.9); }
+}
+
+@keyframes shake {
+  25%, 75% { transform: rotate(-12deg); }
+  50% { transform: rotate(12deg); }
 }
 </style>

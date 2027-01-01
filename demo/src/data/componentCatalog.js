@@ -7,6 +7,7 @@ const demoRoutes = {
   FluentButton: '/button',
   FluentCard: '/card',
   FluentCalendarDatePicker: '/calendar-date-picker',
+  FluentCalendarView: '/calendar-date-picker',
   FluentCheckBox: '/checkbox',
   FluentColorPicker: '/colorpicker',
   FluentCommandBar: '/commandbar',
@@ -58,7 +59,10 @@ const demoRoutes = {
   FullscreenToggle: '/fullscreen',
   SecondarySidebarMenu: '/sidebar',
   SplashScreen: '/splash',
+  FluentAcrylic: '/material',
+  FluentMica: '/material',
   FluentLiquidGlass: '/material',
+  FluentMaterialBackdrop: '/material',
   FluentImageViewer: '/mediaplayer'
 }
 
@@ -81,6 +85,8 @@ const internalComponents = new Set(['FluentControlExample', 'SecondarySidebarMen
 const hiddenComponents = new Set(['FluentMediaPlayerElement'])
 
 const chineseNames = {
+  FluentAcrylic: '亚克力', FluentMica: '云母',
+  FluentCalendarView: '日历视图', FluentMaterialBackdrop: '材质背景',
   FluentAnimatedIcon: '动画图标', FluentAppBarButton: '应用栏按钮', FluentAppBarSeparator: '应用栏分隔符', FluentAppBarToggleButton: '应用栏切换按钮', FluentAutoSuggestBox: '自动建议框', FluentBackToTop: '返回顶部', FluentBreadcrumbBar: '面包屑导航', FluentButton: '按钮', FluentCalendarDatePicker: '日历日期选择器', FluentCanvas: '画布', FluentCard: '卡片', FluentCheckBox: '复选框', FluentCol: '列布局', FluentColorPicker: '颜色选择器', FluentComboBox: '组合框', FluentCommandBar: '命令栏', FluentContentDialog: '内容对话框', FluentDataGrid: '数据表格', FluentDatePicker: '日期选择器', FluentDescriptions: '描述列表', FluentDivider: '分隔线', FluentDrawer: '抽屉', FluentDropDownButton: '下拉按钮', FluentEmptyState: '空状态', FluentExpander: '折叠面板', FluentFlipView: '翻转视图', FluentFloatButton: '浮动按钮', FluentFlyout: '弹出面板', FluentGrid: '网格布局', FluentGridView: '网格视图', FluentHorizontalScrollContainer: '横向滚动容器', FluentHyperlinkButton: '超链接按钮', FluentIcon: '图标', FluentImage: '图片', FluentImageViewer: '图片查看器', FluentInfoBadge: '信息徽章', FluentInfoBar: '信息栏', FluentInput: '输入框', FluentItemsRepeater: '项目重复器', FluentItemsView: '项目视图', FluentLiquidGlass: '液态玻璃', FluentListBox: '列表框', FluentListView: '列表视图', FluentMediaPlayer: '媒体播放器', FluentMediaPlayerElement: '媒体播放器元素', FluentMenuBar: '菜单栏', FluentModal: '模态框', FluentNavigationView: '导航视图', FluentNumberBox: '数字输入框', FluentPageHeader: '页面标题', FluentParallaxView: '视差视图', FluentPasswordBox: '密码框', FluentPersonPicture: '人物图片', FluentPipsPager: '分页指示器', FluentPivot: '枢轴', FluentPivotItem: '枢轴项目', FluentPopup: '弹出层', FluentProgressBar: '进度条', FluentProgressRing: '进度环', FluentPullToRefresh: '下拉刷新', FluentRadioButton: '单选按钮', FluentRating: '评分', FluentRelativePanel: '相对面板', FluentRepeatButton: '重复按钮', FluentResult: '结果', FluentRichEditBox: '富文本编辑框', FluentRichTextBlock: '富文本块', FluentRow: '行布局', FluentScrollBar: '滚动条', FluentScrollViewer: '滚动查看器', FluentSegmented: '分段选择器', FluentSelect: '选择器', FluentSelectorBar: '选择器栏', FluentSelectorBarItem: '选择器栏项目', FluentSemanticZoom: '语义缩放', FluentSettingsCard: '设置卡片', FluentSkeleton: '骨架屏', FluentSlider: '滑块', FluentSpace: '间距', FluentSplitButton: '分割按钮', FluentSplitView: '分割视图', FluentStackPanel: '堆叠面板', FluentStatistics: '统计数据', FluentSwipeControl: '滑动控件', FluentTabView: '选项卡视图', FluentTabs: '标签页', FluentTeachingTip: '教学提示', FluentTextBlock: '文本块', FluentTextBox: '文本框', FluentTheme: '主题容器', FluentTimeline: '时间线', FluentTimePicker: '时间选择器', FluentTitleBar: '标题栏', FluentToast: '消息提示', FluentToggle: '开关', FluentToggleButton: '切换按钮', FluentToggleSwitch: '切换开关', FluentTooltip: '工具提示', FluentTreeView: '树视图', FluentVariableSizedWrapGrid: '可变尺寸换行网格', FluentViewbox: '视图盒', FluentWatermark: '水印', FullscreenToggle: '全屏切换', SecondarySidebarMenu: '二级侧边栏', SplashScreen: '启动画面'
 }
 
@@ -100,7 +106,6 @@ const api = {
   FluentPivot: { slots: ['default', 'tab-0', 'tab-1'], props: ['items', 'modelValue'], events: ['update:modelValue', 'change'], example: '<FluentPivot v-model="active" :items="items"><template #tab-0>任意面板内容</template></FluentPivot>' },
   FluentTabs: { slots: ['tab-N'], props: ['tabs', 'modelValue'], events: ['update:modelValue'], example: '<FluentTabs v-model="active" :tabs="tabs"><template #tab-0>面板内容</template></FluentTabs>' },
   FluentTreeView: { slots: [], props: ['items', 'selectedId', 'expandedIds'], events: ['select', 'expand', 'collapse'], example: '<FluentTreeView :items="tree" @select="onSelect" />' },
-  FluentCalendarDatePicker: { slots: [], props: ['modelValue', 'label', 'placeholder', 'disabled', 'min', 'max', 'error', 'description'], events: ['update:modelValue', 'change'], example: '<FluentCalendarDatePicker model-value="2026-08-06" label="日期" />' },
   FluentComboBox: { slots: ['item: { item }'], props: ['modelValue', 'items', 'label', 'placeholder', 'labelKey', 'valueKey', 'disabled', 'error', 'description'], events: ['update:modelValue', 'change'], example: '<FluentComboBox :items="items" model-value="design" label="团队" />' },
   FluentContentDialog: { slots: ['default', 'footer'], props: ['modelValue', 'title', 'subtitle', 'icon', 'size', 'closable', 'closeOnOverlay', 'closeOnEscape', 'primaryButtonText', 'secondaryButtonText'], events: ['update:modelValue', 'close', 'primary-click', 'secondary-click'], example: '<FluentContentDialog v-model="open" title="确认操作">这里是对话框内容。</FluentContentDialog>' },
   FluentDataGrid: { slots: ['toolbar', 'cell-{key}: { row, value }', 'actions: { row }'], props: ['data', 'columns', 'selectable', 'selectedRows', 'loading', 'paginated', 'pageSize'], events: ['update:selectedRows', 'row-click', 'row-dblclick', 'sort'], example: '<FluentDataGrid :data="rows" :columns="columns" selectable />' },
@@ -109,6 +114,12 @@ const api = {
 }
 
 const playgroundExamples = {
+  FluentMica: `<FluentMica variant="alt" :wallpaper="asset('images/Cyrene01.webp')" radius="12px" style="padding: 32px">
+  Mica Alt
+</FluentMica>`,
+  FluentAcrylic: `<div style="padding: 24px; background: linear-gradient(110deg, #87c8ff, #dc77b6)">
+  <FluentAcrylic :blur-amount="20" radius="8px" style="padding: 20px">Acrylic</FluentAcrylic>
+</div>`,
   FluentCalendarDatePicker: '<FluentCalendarDatePicker model-value="2026-08-06" label="日期" />',
   FluentComboBox: `<FluentComboBox
   :items='[{"label":"设计","value":"design"},{"label":"工程","value":"engineering"}]'
@@ -181,7 +192,23 @@ const propSamples = {
   commands: [{ id: 'save', label: '保存' }, { id: 'cancel', label: '取消' }]
 }
 
+const dateSamples = { min: '2024-01-01', max: '2028-12-31', modelValue: '2026-08-06', locale: 'zh-CN', error: '', placeholder: '选择日期' }
 const componentPropSamples = {
+  FluentDatePicker: { ...dateSamples, yearVisible: true, monthVisible: true, dayVisible: true },
+  FluentCalendarDatePicker: { ...dateSamples, firstDayOfWeek: 1, isTodayHighlighted: true },
+  FluentCalendarView: { ...dateSamples, selectionMode: 'range', modelValue: ['2026-08-06', '2026-08-12'], firstDayOfWeek: 1, isTodayHighlighted: true },
+  FluentMica: {
+    variant: 'alt', theme: 'light', wallpaper: { expression: "asset('images/Cyrene01.webp')" }, active: true,
+    blurAmount: 32, saturate: 1.2, tintColor: '#ececec', tintOpacity: 0.72, fallbackColor: '#ececec', radius: '12px'
+  },
+  FluentAcrylic: {
+    theme: 'light', blurAmount: 30, saturate: 1.4, tintColor: '#fcfcfc', tintOpacity: 0.6,
+    luminosityColor: '#fcfcfc', luminosityOpacity: 0.35, noiseOpacity: 0.06, fallbackColor: '#f7f7f7', radius: '8px'
+  },
+  FluentLiquidGlass: { variant: 'clear', opacity: 0.12, radius: '20px', refraction: true, dispersion: true, pointerTracking: true },
+  FluentMaterialBackdrop: { material: 'acrylic', theme: 'light', wallpaper: '', radius: '12px' },
+  FluentTheme: { material: 'mica', wallpaper: { expression: "asset('images/Cyrene01.webp')" } },
+  FluentCard: { material: 'acrylic', wallpaper: '' },
   FluentMediaPlayer: { src: { expression: "asset('loop.mp4')" }, type: 'video', fit: 'cover', volume: 0.75, playbackRate: 1.25 },
   FluentMediaPlayerElement: { src: { expression: "asset('loop.mp4')" } },
   FluentImage: { src: { expression: "asset('images/Cyrene01.webp')" }, fit: 'cover' },
@@ -285,12 +312,12 @@ const normalizedApiFor = name => {
 }
 
 const categoryFor = name => {
-  if (/Button|Input|Box|Picker|Select|Slider|Toggle|Radio|Color|Rating/.test(name)) return '基础输入'
+  if (/Button|Input|Box|Picker|Calendar|Select|Slider|Toggle|Radio|Color|Rating/.test(name)) return '基础输入'
   if (/Card|Grid|Row|Col|Stack|Panel|Space|Divider|Canvas|Viewbox|Wrap|Expander|Tabs|Pivot/.test(name)) return '布局与内容'
   if (/Modal|Dialog|Flyout|Popup|Toast|InfoBar|Tooltip|Teaching|Progress|Result|Empty|Skeleton/.test(name)) return '反馈与状态'
   if (/Navigation|Menu|Bar|Tree|Breadcrumb|Sidebar|Drawer|Title|PageHeader/.test(name)) return '导航'
   if (/List|Items|Data|Descriptions|Statistics|Timeline|Collection/.test(name)) return '集合与数据'
-  if (/Media|Image|Person|Animated|Watermark|Liquid|Theme|Fullscreen|Splash/.test(name)) return '媒体与系统'
+  if (/Media|Image|Person|Animated|Watermark|Liquid|Material|Mica|Acrylic|Theme|Fullscreen|Splash/.test(name)) return '媒体与系统'
   return '其他'
 }
 

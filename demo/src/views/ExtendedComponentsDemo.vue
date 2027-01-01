@@ -21,9 +21,20 @@
         <p class="status-line">{{ text('当前选择', 'Selection') }}: {{ selectedTeam || text('无', 'None') }}</p>
       </div>
 
-      <div v-else-if="view === 'calendar-date-picker'" class="example-narrow">
-        <FluentCalendarDatePicker v-model="selectedDate" :label="text('日期', 'Date')" />
-        <p class="status-line">{{ text('当前日期', 'Date') }}: {{ selectedDate || text('无', 'None') }}</p>
+      <div v-else-if="view === 'calendar-date-picker'" class="calendar-demo">
+        <div class="example-narrow">
+          <FluentCalendarDatePicker v-model="selectedDate" :label="text('日期', 'Date')"
+            :first-day-of-week="1" :is-today-highlighted="highlightToday" />
+          <p class="status-line" aria-live="polite">{{ text('当前日期', 'Date') }}: {{ selectedDate || text('无', 'None') }}</p>
+          <FluentToggleSwitch v-model="highlightToday" :label="text('高亮今天', 'Highlight today')" />
+        </div>
+        <div class="example-narrow">
+          <FluentSegmented v-model="selectionMode" :items="calendarModes"
+            role="group" :aria-label="text('日历选择模式', 'Calendar selection mode')" />
+          <FluentCalendarView v-model="dates[selectionMode]" :selection-mode="selectionMode"
+            :first-day-of-week="1" :is-today-highlighted="highlightToday" />
+          <p class="status-line" aria-live="polite">{{ selectionSummary }}</p>
+        </div>
       </div>
 
       <div v-else-if="view === 'content-dialog'" class="example-narrow">
@@ -62,11 +73,14 @@ import { useRoute } from 'vue-router'
 import {
   FluentButton,
   FluentCalendarDatePicker,
+  FluentCalendarView,
   FluentComboBox,
   FluentContentDialog,
   FluentDataGrid,
   FluentDrawer,
-  FluentRichEditBox
+  FluentRichEditBox,
+  FluentSegmented,
+  FluentToggleSwitch
 } from 'vue-fluent-widgets'
 import { useDemoLocale } from '../composables/useDemoLocale.js'
 
@@ -76,6 +90,26 @@ const view = computed(() => route.path.slice(1))
 const selectedRows = ref([])
 const selectedTeam = ref('engineering')
 const selectedDate = ref('2026-08-06')
+const highlightToday = ref(true)
+const selectionMode = ref('range')
+const dates = ref({ single: '', multiple: [], range: [], none: '' })
+const calendarModes = computed(() => [
+  { value: 'single', label: text('单选', 'Single') },
+  { value: 'multiple', label: text('多选', 'Multiple') },
+  { value: 'range', label: text('区间', 'Range') },
+  { value: 'none', label: text('浏览', 'Browse') }
+])
+const selectionSummary = computed(() => {
+  const { single, range, multiple } = dates.value
+  if (selectionMode.value === 'none') return text('仅浏览，可用方向键移动日期。', 'Browse with the arrow keys. No date is selected.')
+  if (selectionMode.value === 'single') return single || text('选择一天，再次点击可清空。', 'Choose a date. Select it again to clear.')
+  if (selectionMode.value === 'multiple') {
+    return multiple.join(text('、', ', ')) || text('点击日期可选中或取消选择', 'Click dates to select or deselect them.')
+  }
+  if (!range.length) return text('选择起始日', 'Choose a start date.')
+  if (range.length === 1) return range[0] + ' – ' + text('选择结束日', 'Choose an end date.')
+  return range.join(' – ')
+})
 const dialogOpen = ref(false)
 const drawerOpen = ref(false)
 const richContent = ref('<p>可以编辑这段内容。</p>')
@@ -92,6 +126,28 @@ const teams = computed(() => language.value === 'en' ? [
   { label: 'Design', value: 'design' }, { label: 'Engineering', value: 'engineering' }, { label: 'Product', value: 'product' }
 ] : [{ label: '设计', value: 'design' }, { label: '工程', value: 'engineering' }, { label: '产品', value: 'product' }])
 
+const calendarCode = (label, toggle, modes) => `<script setup>
+import { ref } from 'vue'
+import { FluentCalendarDatePicker, FluentCalendarView, FluentSegmented, FluentToggleSwitch } from 'vue-fluent-widgets'
+
+const selectedDate = ref('2026-08-06')
+const highlightToday = ref(true)
+const selectionMode = ref('range')
+const dates = ref({ single: '', multiple: [], range: [], none: '' })
+const calendarModes = [
+${modes.map(({ value, label }) => `  { value: '${value}', label: '${label}' }`).join(',\n')}
+]
+<\/script>
+
+<template>
+  <FluentCalendarDatePicker v-model="selectedDate" label="${label}"
+    :first-day-of-week="1" :is-today-highlighted="highlightToday" />
+  <FluentToggleSwitch v-model="highlightToday" label="${toggle}" />
+  <FluentSegmented v-model="selectionMode" :items="calendarModes" />
+  <FluentCalendarView v-model="dates[selectionMode]" :selection-mode="selectionMode"
+    :first-day-of-week="1" :is-today-highlighted="highlightToday" />
+</template>`
+
 const pages = {
   'data-grid': {
     name: 'FluentDataGrid', title: 'DataGrid 数据表格', description: '支持排序、选择和分页的数据表格。',
@@ -102,8 +158,8 @@ const pages = {
     code: '<FluentComboBox v-model="selectedTeam" :items="teams" label="团队" />'
   },
   'calendar-date-picker': {
-    name: 'FluentCalendarDatePicker', title: 'CalendarDatePicker 日历日期选择器', description: '提供月视图和日期范围约束的日期选择器。',
-    code: '<FluentCalendarDatePicker v-model="selectedDate" label="日期" />'
+    name: 'FluentCalendarDatePicker', title: 'CalendarDatePicker 日历日期选择器', description: '点击日历标题切换月、年和十年视图。再次点击已选日期可清空单选。常驻日历还能多选、选择区间或仅浏览。',
+    get code() { return calendarCode('日期', '高亮今天', calendarModes.value) }
   },
   'content-dialog': {
     name: 'FluentContentDialog', title: 'ContentDialog 内容对话框', description: '适合需要确认动作或承载复杂内容的模态对话框。',
@@ -121,7 +177,11 @@ const pages = {
 const englishPages = {
   'data-grid': { name: 'FluentDataGrid', title: 'DataGrid', description: 'A sortable, selectable, and paginated data grid.', code: pages['data-grid'].code },
   'combo-box': { name: 'FluentComboBox', title: 'ComboBox', description: 'Select one value and customize item rendering.', code: pages['combo-box'].code },
-  'calendar-date-picker': { name: 'FluentCalendarDatePicker', title: 'CalendarDatePicker', description: 'Select dates with a month view and range limits.', code: pages['calendar-date-picker'].code },
+  'calendar-date-picker': {
+    name: 'FluentCalendarDatePicker', title: 'CalendarDatePicker',
+    description: 'Select a date again to clear it. The inline calendar also supports multiple dates, ranges and browsing. Click the heading to switch between month, year and decade views.',
+    get code() { return calendarCode('Date', 'Highlight today', calendarModes.value) }
+  },
   'content-dialog': { name: 'FluentContentDialog', title: 'ContentDialog', description: 'A modal surface for confirmation and complex content.', code: pages['content-dialog'].code },
   drawer: { name: 'FluentDrawer', title: 'Drawer', description: 'Supporting content that enters from a viewport edge.', code: pages.drawer.code },
   'rich-edit-box': { name: 'FluentRichEditBox', title: 'RichEditBox', description: 'A toolbar-driven editor that emits HTML.', code: pages['rich-edit-box'].code }
@@ -139,12 +199,16 @@ const copySource = async () => {
 .page-header h1 { margin: 0 0 8px; color: var(--text-primary); font-size: 30px; }
 .page-header p { color: var(--text-secondary); }
 .demo-section { margin-bottom: 18px; padding: 18px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-card); }
-.demo-section__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.demo-section__heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .demo-section__heading h2 { margin: 0; color: var(--text-primary); font-size: 17px; }
 .demo-section__heading code { color: var(--accent); font-size: 12px; }
 .example-stack { display: flex; flex-direction: column; gap: 12px; }
 .example-narrow { display: flex; max-width: 420px; flex-direction: column; gap: 14px; }
-.status-line { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.calendar-demo { display: flex; flex-wrap: wrap; gap: 28px; }
+.calendar-demo .example-narrow { width: 320px; max-width: 100%; min-width: 0; }
+.calendar-demo :deep(.segmented-items) { width: 100%; box-sizing: border-box; }
+.calendar-demo :deep(.segmented-item) { padding: 6px 2px; font-size: 13px; }
+.status-line { margin: 0; color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
 .source-section pre { margin: 0; overflow-x: auto; padding: 16px; border-radius: var(--radius-sm); background: var(--bg-code); color: var(--text-code); line-height: 1.6; }
 .source-section code { font: 13px/1.6 Consolas, monospace; white-space: pre-wrap; }
 .copy-button { border: 0; background: transparent; color: var(--accent); cursor: pointer; font: inherit; }

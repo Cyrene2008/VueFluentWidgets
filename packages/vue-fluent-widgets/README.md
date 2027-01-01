@@ -65,6 +65,31 @@ import { FluentButton, FluentMediaPlayer } from 'vue-fluent-widgets'
 </html>
 ```
 
+## 日期与材质（1.1.0）
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import { FluentDatePicker, FluentCalendarView, FluentMica, FluentAcrylic } from 'vue-fluent-widgets'
+
+const date = ref('2024-02-29')
+const range = ref([])
+</script>
+
+<template>
+  <FluentMica variant="alt" wallpaper="/wallpaper.webp">
+    <FluentDatePicker v-model="date" label="日期" min="2024-01-01" />
+    <FluentAcrylic :blur-amount="18">
+      <FluentCalendarView v-model="range" selection-mode="range" />
+    </FluentAcrylic>
+  </FluentMica>
+</template>
+```
+
+日期使用 `YYYY-MM-DD`，`min` 和 `max` 包含边界。滚轮选择器按 Enter 或点击对勾提交，按 Esc 取消。升级时请注意：`FluentCalendarDatePicker` 和单选的 `FluentCalendarView` 再次点击选中的日期会清空为 `''`。多选和区间模式使用字符串数组。
+
+`FluentMica` 模糊应用提供的壁纸或渐变，`FluentAcrylic` 实时模糊下方内容。`FluentLiquidGlass` 支持边缘折射、色散和指针高光；效果取决于浏览器对 SVG 背景滤镜的支持。系统要求减少透明度或强制颜色时，材质会回退为纯色。
+
 ## MediaPlayer
 
 `FluentMediaPlayer` 支持视频和音频、循环、倍速、音量、画中画、全屏以及跨路由播放接管。

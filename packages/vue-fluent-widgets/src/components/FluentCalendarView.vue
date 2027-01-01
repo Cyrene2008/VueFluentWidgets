@@ -1,363 +1,261 @@
 <template>
   <div class="fluent-calendar-view" :class="{ 'is-disabled': disabled }">
     <div class="calendar-header">
-      <button class="nav-button" @click="prevMonth">
-        <FluentIcon icon="chevron-left-20-regular" :width="16" />
+      <button type="button" class="header-title" :disabled="locked || view === 'years'" @click="zoomOut">
+        <span aria-live="polite"><span :key="pageKey" :class="{ 'title-change': motion }">{{ title }}</span></span>
       </button>
-      <button class="header-title" @click="toggleYearMonth">
-        {{ headerTitle }}
-      </button>
-      <button class="nav-button" @click="nextMonth">
-        <FluentIcon icon="chevron-right-20-regular" :width="16" />
+      <button v-for="step in [-1, 1]" :key="step" type="button" class="nav-button"
+        :disabled="locked || !canPage(step)" :aria-label="step < 0 ? labels.prev : labels.next" @click="page(step)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path :d="step < 0 ? 'M2 11l6-6 6 6' : 'M2 5l6 6 6-6'" /></svg>
       </button>
     </div>
-    
-    <div v-if="showYearMonth" class="year-month-selector">
-      <div class="year-selector">
-        <button 
-          v-for="year in yearRange" 
-          :key="year"
-          class="year-button"
-          :class="{ 'is-selected': year === currentYear }"
-          @click="selectYear(year)"
-        >
-          {{ year }}
-        </button>
-      </div>
-      <div class="month-selector">
-        <button 
-          v-for="(month, index) in months" 
-          :key="index"
-          class="month-button"
-          :class="{ 'is-selected': index === currentMonth }"
-          @click="selectMonth(index)"
-        >
-          {{ month }}
-        </button>
-      </div>
+    <div v-if="view === 'days'" class="calendar-weekdays">
+      <span v-for="(day, i) in weekdays" :key="i">{{ day }}</span>
     </div>
-    
-    <div v-else class="calendar-body">
-      <div class="calendar-weekdays">
-        <span v-for="day in weekdays" :key="day" class="weekday">{{ day }}</span>
-      </div>
-      
-      <div class="calendar-days">
-        <button
-          v-for="day in calendarDays"
-          :key="day.date"
-          class="day-button"
-          :class="{
-            'is-today': day.isToday,
-            'is-selected': isSelected(day.date),
-            'is-other-month': !day.isCurrentMonth,
-            'is-disabled': isDayDisabled(day.date)
-          }"
-          :disabled="isDayDisabled(day.date)"
-          @click="selectDate(day)"
-        >
-          {{ day.day }}
-        </button>
-      </div>
+    <div ref="grid" :key="pageKey" :class="view === 'days' ? 'calendar-days' : 'calendar-options'"
+      :style="{ '--calendar-from': motion }" @keydown="onKey">
+      <button
+        v-for="cell in cells" :key="cell.key" type="button"
+        :class="[view === 'days' ? 'day-button' : 'period-button', {
+          'is-other-month': cell.other, 'is-selected': cell.selected, 'is-today': isTodayHighlighted && cell.today,
+          'is-disabled': cell.disabled, 'in-range': cell.inRange
+        }]"
+        :tabindex="cell.active ? 0 : -1" :data-initial-focus="cell.active ? '' : undefined"
+        :aria-label="cell.label" :aria-current="cell.today ? 'date' : undefined"
+        :aria-pressed="browsing ? undefined : cell.selected" :aria-disabled="browsing || undefined"
+        :disabled="locked || cell.disabled" @click="choose(cell)"
+      >{{ cell.text }}</button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import FluentIcon from './FluentIcon.vue'
+import { ref, computed, watch, nextTick } from 'vue'
+import { dateAt, today, iso, parseDate, dateRange, clamp, changeMonth, selectDates, availableDates } from '../utils/date'
+import { useDateLocale } from '../utils/useDateLocale'
 
 const props = defineProps({
   modelValue: { type: [String, Array], default: '' },
-  selectionMode: { type: String, default: 'single' }, // single, multiple, range
+  selectionMode: { type: String, default: 'single', validator: v => ['none', 'single', 'multiple', 'range'].includes(v) },
   disabled: { type: Boolean, default: false },
   min: { type: String, default: '' },
-  max: { type: String, default: '' }
+  max: { type: String, default: '' },
+  locale: { type: String, default: '' },
+  firstDayOfWeek: { type: Number, default: 0 },
+  isTodayHighlighted: { type: Boolean, default: true }
 })
-
 const emit = defineEmits(['update:modelValue', 'change'])
+const { locale, labels, format } = useDateLocale(props)
+const bounds = computed(() => dateRange(props.min, props.max, props.modelValue))
+const locked = computed(() => props.disabled || bounds.value.empty)
+const view = ref('days')
+const browsing = computed(() => view.value === 'days' && props.selectionMode === 'none')
+const grid = ref(null)
+const cursor = ref(today())
+const year = computed(() => cursor.value.getUTCFullYear())
+const month = computed(() => cursor.value.getUTCMonth() + 1)
+const decade = computed(() => Math.floor(year.value / 10) * 10)
+// Replace only the visible page. An outgoing grid would duplicate focus targets
+// and keep the previous selection accessible during rapid keyboard navigation.
+const pageIndex = computed(() => {
+  if (view.value === 'years') return decade.value
+  if (view.value === 'months') return year.value
+  return year.value * 12 + month.value
+})
+const pageKey = computed(() => view.value + pageIndex.value)
+const motion = ref('')
+watch([view, pageIndex], ([level, index], [previous, oldIndex]) => {
+  if (level === previous) {
+    motion.value = index > oldIndex ? 'translateY(32px)' : 'translateY(-32px)'
+  } else {
+    const zoomOut = level === 'years' || previous === 'days'
+    motion.value = zoomOut ? 'scale(1.08)' : 'scale(.92)'
+  }
+})
+const firstDay = computed(() => Number.isInteger(props.firstDayOfWeek) && props.firstDayOfWeek >= 0 && props.firstDayOfWeek <= 6 ? props.firstDayOfWeek : 0)
+const values = computed(() => availableDates(props.modelValue, bounds.value, props.selectionMode))
+let deselecting = false
+watch(values, dates => {
+  // A local toggle should leave focus on the clicked day, even after removing it.
+  const keep = dates.includes(iso(cursor.value)) || deselecting
+  const current = keep ? cursor.value : parseDate(dates.at(-1)) || cursor.value
+  cursor.value = clamp(current, bounds.value)
+  if (grid.value?.contains(document.activeElement)) focusCell()
+}, { immediate: true })
 
-const currentDate = ref(new Date())
-const showYearMonth = ref(false)
-
-const weekdays = ['日', '一', '二', '三', '四', '五', '六']
-const months = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
-
-const currentYear = computed(() => currentDate.value.getFullYear())
-const currentMonth = computed(() => currentDate.value.getMonth())
-
-const headerTitle = computed(() => {
-  return `${currentYear.value}年 ${months[currentMonth.value]}`
+const title = computed(() => {
+  if (view.value === 'years') {
+    const numbers = new Intl.NumberFormat(locale.value, { useGrouping: false })
+    return `${numbers.format(Math.max(1, decade.value))} – ${numbers.format(decade.value + 9)}`
+  }
+  return format({ year: 'numeric', month: view.value === 'days' ? 'long' : undefined }).format(cursor.value)
+})
+const weekdays = computed(() => {
+  const weekday = format({ weekday: locale.value.startsWith('zh') ? 'narrow' : 'short' })
+  return Array.from({ length: 7 }, (_, i) => weekday.format(dateAt(2023, 1, 1 + firstDay.value + i)))
 })
 
-const yearRange = computed(() => {
-  const start = currentYear.value - 10
-  const end = currentYear.value + 10
-  return Array.from({ length: end - start + 1 }, (_, i) => start + i)
-})
-
-const calendarDays = computed(() => {
-  const year = currentYear.value
-  const month = currentMonth.value
-  const today = new Date()
-  const todayStr = formatDate(today)
-  
-  const firstDay = new Date(year, month, 1)
-  const lastDay = new Date(year, month + 1, 0)
-  
-  const days = []
-  
-  // 上个月的日期
-  const startDay = firstDay.getDay()
-  for (let i = startDay - 1; i >= 0; i--) {
-    const date = new Date(year, month, -i)
-    const dateStr = formatDate(date)
-    days.push({
-      date: dateStr,
-      day: date.getDate(),
-      isCurrentMonth: false,
-      isToday: dateStr === todayStr
+const cells = computed(() => {
+  const { start, end } = bounds.value
+  const y = year.value
+  const m = month.value
+  if (view.value !== 'days') {
+    const years = view.value === 'years'
+    const short = format(years ? { year: 'numeric' } : { month: 'short' })
+    return Array.from({ length: 12 }, (_, index) => {
+      const cy = years ? decade.value - 1 + index : y
+      const cm = years ? 1 : index + 1
+      const first = dateAt(cy, cm)
+      const last = dateAt(cy, years ? 13 : cm + 1, 0)
+      const active = years ? y === cy : m === cm
+      return {
+        key: iso(first), text: cy >= 1 && cy <= 9999 ? short.format(first) : '', active, selected: active,
+        date: changeMonth(cursor.value, cy, years ? m : cm),
+        other: years && (index === 0 || index === 11), disabled: first > end || last < start
+      }
     })
   }
-  
-  // 本月的日期
-  for (let i = 1; i <= lastDay.getDate(); i++) {
-    const date = new Date(year, month, i)
-    const dateStr = formatDate(date)
-    days.push({
-      date: dateStr,
-      day: i,
-      isCurrentMonth: true,
-      isToday: dateStr === todayStr
-    })
-  }
-  
-  // 下个月的日期
-  const remainingDays = 42 - days.length
-  for (let i = 1; i <= remainingDays; i++) {
-    const date = new Date(year, month + 1, i)
-    const dateStr = formatDate(date)
-    days.push({
-      date: dateStr,
-      day: i,
-      isCurrentMonth: false,
-      isToday: dateStr === todayStr
-    })
-  }
-  
-  return days
-})
-
-const formatDate = (date) => {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-const isSelected = (dateStr) => {
-  if (Array.isArray(props.modelValue)) {
-    return props.modelValue.includes(dateStr)
-  }
-  return props.modelValue === dateStr
-}
-
-const isDayDisabled = (dateStr) => {
-  if (props.min && dateStr < props.min) return true
-  if (props.max && dateStr > props.max) return true
-  return false
-}
-
-const prevMonth = () => {
-  currentDate.value = new Date(currentYear.value, currentMonth.value - 1, 1)
-}
-
-const nextMonth = () => {
-  currentDate.value = new Date(currentYear.value, currentMonth.value + 1, 1)
-}
-
-const toggleYearMonth = () => {
-  showYearMonth.value = !showYearMonth.value
-}
-
-const selectYear = (year) => {
-  currentDate.value = new Date(year, currentMonth.value, 1)
-}
-
-const selectMonth = (month) => {
-  currentDate.value = new Date(currentYear.value, month, 1)
-  showYearMonth.value = false
-}
-
-const selectDate = (day) => {
-  if (isDayDisabled(day.date)) return
-  
-  if (props.selectionMode === 'single') {
-    emit('update:modelValue', day.date)
-    emit('change', day.date)
-  } else if (props.selectionMode === 'multiple') {
-    const current = Array.isArray(props.modelValue) ? [...props.modelValue] : []
-    const index = current.indexOf(day.date)
-    
-    if (index > -1) {
-      current.splice(index, 1)
-    } else {
-      current.push(day.date)
+  const offset = (dateAt(y, m).getUTCDay() - firstDay.value + 7) % 7
+  const full = format({ dateStyle: 'full' })
+  const numbers = new Intl.NumberFormat(locale.value)
+  const now = iso(today())
+  const selected = new Set(values.value)
+  const range = props.selectionMode === 'range' && values.value.length === 2 ? [...values.value].sort() : []
+  return Array.from({ length: 42 }, (_, i) => {
+    const date = dateAt(y, m, 1 - offset + i)
+    const key = iso(date)
+    return {
+      date, key, label: full.format(date), text: numbers.format(date.getUTCDate()),
+      active: +date === +cursor.value, other: date.getUTCMonth() !== m - 1, today: key === now,
+      selected: !browsing.value && selected.has(key), disabled: date < start || date > end,
+      inRange: key > range[0] && key < range[1]
     }
-    
-    emit('update:modelValue', current)
-    emit('change', current)
+  })
+})
+
+function canPage(step) {
+  const edge = step < 0 ? bounds.value.start : bounds.value.end
+  if (view.value === 'years') return Math.floor(edge.getUTCFullYear() / 10) !== decade.value / 10
+  if (view.value === 'months') return edge.getUTCFullYear() !== year.value
+  return edge.getUTCFullYear() !== year.value || edge.getUTCMonth() + 1 !== month.value
+}
+
+function page(step) {
+  if (locked.value || !canPage(step)) return
+  const months = { days: 1, months: 12, years: 120 }[view.value]
+  cursor.value = clamp(changeMonth(cursor.value, year.value, month.value + months * step), bounds.value)
+  // A disabled navigation button cannot keep keyboard focus.
+  if (!canPage(step)) focusCell()
+}
+
+function focusCell() {
+  nextTick(() => grid.value?.querySelector('[tabindex="0"]')?.focus())
+}
+
+function zoomOut() {
+  if (locked.value || view.value === 'years') return
+  view.value = view.value === 'days' ? 'months' : 'years'
+  focusCell()
+}
+
+function choose(cell) {
+  if (locked.value || cell.disabled) return
+  cursor.value = clamp(cell.date, bounds.value)
+  if (view.value !== 'days') {
+    view.value = view.value === 'years' ? 'months' : 'days'
+  } else if (!browsing.value) {
+    const value = selectDates(props.selectionMode, values.value, cell.key)
+    if (props.selectionMode === 'multiple' && cell.selected) deselecting = true
+    emit('update:modelValue', value)
+    emit('change', value)
+    if (deselecting) nextTick(() => { deselecting = false })
   }
+  focusCell()
+}
+
+function onKey(event) {
+  if (locked.value) return
+  const days = view.value === 'days'
+  const cols = days ? 7 : 4
+  const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }
+  if (event.ctrlKey && event.key === 'ArrowUp') zoomOut()
+  else if (event.ctrlKey && event.key === 'ArrowDown') {
+    if (!days) choose(cells.value.find(c => c.active))
+  } else if (event.key === 'PageUp' || event.key === 'PageDown') page(event.key === 'PageUp' ? -1 : 1)
+  else if (event.key === 'Home' || event.key === 'End') {
+    const enabled = cells.value.filter(c => !c.other && !c.disabled)
+    cursor.value = clamp(enabled.at(event.key === 'Home' ? 0 : -1).date, bounds.value)
+  } else if (Object.hasOwn(steps, event.key)) {
+    const step = steps[event.key]
+    const next = days
+      ? dateAt(year.value, month.value, cursor.value.getUTCDate() + step)
+      : changeMonth(cursor.value, year.value, month.value + step * (view.value === 'years' ? 12 : 1))
+    cursor.value = clamp(next, bounds.value)
+  } else return
+  event.preventDefault()
+  focusCell()
 }
 </script>
 
 <style scoped>
 .fluent-calendar-view {
+  box-sizing: border-box;
+  overflow: clip;
+  width: 320px;
+  max-width: 100%;
+  padding: 10px;
+  font: 14px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
   background: var(--bg-card);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  padding: 16px;
-  min-width: 280px;
 }
-
-.fluent-calendar-view.is-disabled {
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-.calendar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.nav-button {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
+.is-disabled { opacity: .5; }
+.calendar-header { display: flex; gap: 4px; align-items: center; margin-bottom: 8px; }
+button {
   border: none;
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.nav-button:hover {
-  background: var(--bg-hover);
-}
-
-.header-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
+  padding: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
-  border: none;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
-  padding: 8px 12px;
-  border-radius: var(--radius-md);
-  transition: background 0.2s ease;
 }
-
-.header-title:hover {
-  background: var(--bg-hover);
+button:enabled:hover { background: var(--bg-hover); }
+button[aria-disabled="true"] { cursor: default; }
+button[aria-disabled="true"]:hover { background: transparent; }
+button:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+button:disabled { opacity: .38; cursor: default; }
+.header-title { margin-right: auto; padding: 0 10px; font-weight: 600; height: 32px; }
+.header-title:disabled { opacity: 1; }
+.nav-button { width: 32px; height: 32px; display: grid; place-items: center; }
+.nav-button svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.25; }
+.calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.calendar-weekdays { text-align: center; font-size: 12px; line-height: 30px; color: var(--text-secondary); }
+.calendar-days { row-gap: 2px; }
+.calendar-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 268px; gap: 4px; }
+.day-button { height: 38px; border-radius: 50%; max-width: 38px; width: 100%; justify-self: center; }
+.is-other-month { color: var(--text-muted); }
+.in-range { border-radius: 4px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.is-today { box-shadow: inset 0 0 0 1.5px var(--accent); font-weight: 600; }
+button.is-selected, button.is-selected:enabled:hover { background: var(--accent); color: var(--text-on-accent); font-weight: 600; }
+button.is-selected:enabled:hover { background: var(--accent-hover); }
+.is-today.is-selected:not(:focus-visible) { outline: 1px solid var(--accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition: background-color var(--duration-fast) var(--ease-standard),
+                color var(--duration-fast) var(--ease-standard),
+                transform var(--duration-fast) var(--ease-standard);
+  }
+  button:enabled:active { transform: scale(.95); }
+  .title-change { animation: title-change var(--duration-fast) ease-out; }
+  .calendar-days, .calendar-options {
+    animation: calendar-page var(--duration-normal) var(--ease-standard);
+  }
 }
-
-.year-month-selector {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.year-selector,
-.month-selector {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.year-button,
-.month-button {
-  padding: 8px;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.year-button:hover,
-.month-button:hover {
-  background: var(--bg-hover);
-}
-
-.year-button.is-selected,
-.month-button.is-selected {
-  background: var(--accent);
-  color: white;
-}
-
-.calendar-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  margin-bottom: 8px;
-}
-
-.weekday {
-  text-align: center;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  padding: 8px 0;
-}
-
-.calendar-days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-}
-
-.day-button {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.day-button:hover {
-  background: var(--bg-hover);
-}
-
-.day-button.is-today {
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.day-button.is-selected {
-  background: var(--accent);
-  color: white;
-}
-
-.day-button.is-other-month {
-  color: var(--text-muted);
-}
-
-.day-button.is-disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+@keyframes title-change { from { opacity: .25; } }
+@keyframes calendar-page {
+  from { transform: var(--calendar-from, none); opacity: 0; }
 }
 </style>
