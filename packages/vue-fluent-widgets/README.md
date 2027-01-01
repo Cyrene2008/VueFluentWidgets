@@ -2,6 +2,8 @@
 
 Vue 3 Fluent Design 组件库，支持按需导入、全局插件注册和 TypeScript。
 
+**1.2.0** 新增 24 个组件，涵盖可编辑表格、文件选择、手写和共享元素转场等。查看[更新日志及升级说明](https://github.com/Cyrene2008/VueFluentWidgets/blob/Cyrene/CHANGELOG.md)。`FluentCommandBar` 现在会自动执行命令的 `click` 回调，请勿在 `@command-click` 中重复调用。
+
 默认使用 Fluent Design 标准蓝色 `#0078d4` 和中性灰背景。内置蜜桃粉预设，通过 `.peach` 类启用。
 
 ## 安装

@@ -7,7 +7,7 @@
 
 适用于 Vue 3 的 Fluent Design 组件库
 
-[在线 Demo 演示](https://fluent.xn--8hvv1o.cn)
+[在线 Demo 演示](https://fluent.xn--8hvv1o.cn) · [更新日志](./CHANGELOG.md)
 
 > [!CAUTION]
 > Made with ❤️ by Cyrene2008.
